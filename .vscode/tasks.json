@@ -1,0 +1,68 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "STM32: 配置 CMake",
+      "type": "process",
+      "command": "D:/CLion 2025.2.3/bin/cmake/win/x64/bin/cmake.exe",
+      "args": [
+        "-S",
+        "${workspaceFolder}",
+        "-B",
+        "${workspaceFolder}/cmake-build-debug",
+        "-G",
+        "MinGW Makefiles",
+        "-DCMAKE_BUILD_TYPE=Debug",
+        "-DCMAKE_EXPORT_COMPILE_COMMANDS=ON",
+        "-DCMAKE_MAKE_PROGRAM=D:/CLion 2025.2.3/bin/mingw/bin/mingw32-make.exe"
+      ],
+      "problemMatcher": [],
+      "options": {
+        "env": {
+          "PATH": "C:/Program Files/gcc-arm-none-eabi-10.3-2021.10-win32/gcc-arm-none-eabi-10.3-2021.10/bin;D:/CLion 2025.2.3/bin/mingw/bin;${env:PATH}"
+        }
+      }
+    },
+    {
+      "label": "STM32: 清理",
+      "type": "process",
+      "command": "D:/CLion 2025.2.3/bin/cmake/win/x64/bin/cmake.exe",
+      "args": [
+        "--build",
+        "${workspaceFolder}/cmake-build-debug",
+        "--target",
+        "clean"
+      ],
+      "problemMatcher": [],
+      "options": {
+        "env": {
+          "PATH": "C:/Program Files/gcc-arm-none-eabi-10.3-2021.10-win32/gcc-arm-none-eabi-10.3-2021.10/bin;D:/CLion 2025.2.3/bin/mingw/bin;${env:PATH}"
+        }
+      }
+    },
+    {
+      "args": [
+        "--build",
+        "${workspaceFolder}/cmake-build-debug",
+        "--parallel"
+      ],
+      "problemMatcher": [
+        "$gcc"
+      ],
+      "options": {
+        "env": {
+          "PATH": "C:/Program Files/gcc-arm-none-eabi-10.3-2021.10-win32/gcc-arm-none-eabi-10.3-2021.10/bin;D:/CLion 2025.2.3/bin/mingw/bin;${env:PATH}"
+        }
+      },
+      "dependsOrder": "sequence",
+      "command": "D:/CLion 2025.2.3/bin/cmake/win/x64/bin/cmake.exe",
+      "label": "STM32: 构建",
+      "dependsOn": "STM32: 配置 CMake",
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+      "type": "process"
+    }
+  ]
+}
