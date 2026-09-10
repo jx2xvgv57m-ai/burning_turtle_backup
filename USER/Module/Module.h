@@ -12,6 +12,8 @@ typedef enum Module_list
     MOTOR_PITCH,
     REMOTE_MAIN,
     IMU_MAIN,
+    REFREE,
+
     MODULE_COUNT /**< 列表长度，自动决定模块数组容量，不是有效设备。 */
 } ModuleIndex;
 

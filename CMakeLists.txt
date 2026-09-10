@@ -51,7 +51,10 @@ endif ()
 include_directories(Core/Inc
         USER/Module/DJIMotor
         USER/Module
+        USER/BSP/Uart
         USER/Module/Detect
+        USER/Module/Refree
+        USER/Algorithm/CRC
         USER/Algorithm/PID
         USER/BSP USB_DEVICE/App
         USB_DEVICE/Target

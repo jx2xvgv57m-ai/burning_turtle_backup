@@ -18,11 +18,14 @@
 /* USER CODE END Header */
 
 /* Includes ------------------------------------------------------------------*/
+#include "bsp_uart.h"
 #include "FreeRTOS.h"
 #include "task.h"
 #include "main.h"
 #include "cmsis_os.h"
+#include "detect.h"
 #include "dji_motor.h"
+#include "Referee.h"
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
@@ -127,11 +130,22 @@ void StartDefaultTask(void const * argument)
 {
   /* init code for USB_DEVICE */
   MX_USB_DEVICE_Init();
+  RefereeRegister(REFREE,UART_PORT_1,115200);
+  DJIMotorRegister(MOTOR_CHASSIS_LF,CAN_BUS_2,DJI_GM6020,2);
 
+  DJIMotorInit();
+  RefereeInit();
+
+
+  DetectRegister(MOTOR_CHASSIS_LF, 100);
+  DetectRegister(REFREE, 100);
   /* USER CODE BEGIN StartDefaultTask */
   /* Infinite loop */
   for(;;)
   {
+    dji_motor_output[MOTOR_CHASSIS_LF] = 10000;
+    DJIMotorTransmit();  // 所有电机计算完后，每周期调用一次
+    DetectCheck();
     osDelay(1);
   }
   /* USER CODE END StartDefaultTask */
