@@ -11,7 +11,10 @@
 extern "C" {
 #endif
 
-#define BSP_CAN_MAX_RX_ROUTES  16U /**< 所有总线合计的最大接收路由数。 */
+/* 独立于电机实例数；一条路由对应一个(bus, rx_id)，不是一台设备。 */
+#ifndef BSP_CAN_MAX_RX_ROUTES
+#define BSP_CAN_MAX_RX_ROUTES  64U /**< 整板所有总线合计，可按所需接收ID数量配置。 */
+#endif
 #define BSP_CAN_TX_QUEUE_SIZE  16U /**< 每条总线的软件发送队列容量。 */
 #define BSP_CAN_MAX_DATA_SIZE  8U  /**< 经典 CAN 帧的最大数据字节数。 */
 

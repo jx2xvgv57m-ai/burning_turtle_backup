@@ -36,7 +36,7 @@ typedef struct
 } CAN_BusContext;
 
 static CAN_RxRoute routes[BSP_CAN_MAX_RX_ROUTES];
-static uint8_t route_count;
+static uint32_t route_count;
 
 static CAN_BusContext buses[CAN_BUS_COUNT] =
 {
@@ -231,7 +231,7 @@ CAN_Status CANInit(CAN_Bus bus_id)
 CAN_Status CANRegisterRx(CAN_Bus bus_id, uint32_t rx_id, CAN_RxCallback callback)
 {
     uint32_t critical_state;
-    uint8_t i;
+    uint32_t i;
     if ((CANGetBus(bus_id) == NULL) || (rx_id > 0x7FFU) || (callback == NULL))
         return CAN_STATUS_INVALID_ARGUMENT;
 
@@ -326,7 +326,7 @@ static void CANReceive(FDCAN_HandleTypeDef *handle, uint32_t fifo)
     uint8_t raw_data[64]; /**< HAL 先按 DLC 复制数据，预留 64 字节后再校验帧格式和长度。 */
     FDCAN_RxHeaderTypeDef header;
     CAN_Bus bus_id;
-    uint8_t i;
+    uint32_t i;
 
     if (CANFindBusByHandle(handle, &bus_id) == NULL)
     {

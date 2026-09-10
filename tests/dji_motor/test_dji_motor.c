@@ -2,8 +2,13 @@
 #include <stdio.h>
 #include <string.h>
 #include "dji_motor.h"
+#include "detect.h"
+#define IDX(n) ((ModuleIndex){MODULE_TYPE_DJI_MOTOR, (n)})
 
-static struct { CAN_Bus bus; uint32_t id; CAN_RxCallback callback; } routes[16];
+static uint32_t tick;
+uint32_t HAL_GetTick(void) { return tick; }
+
+static struct { CAN_Bus bus; uint32_t id; CAN_RxCallback callback; } routes[BSP_CAN_MAX_RX_ROUTES];
 static unsigned route_count, init_count, tx_count;
 static CAN_Status register_result;
 static CAN_Status init_result[CAN_BUS_COUNT], tx_result[CAN_BUS_COUNT];
@@ -15,7 +20,7 @@ CAN_Status CANRegisterRx(CAN_Bus bus, uint32_t id, CAN_RxCallback callback)
     if (register_result != CAN_STATUS_OK) return register_result;
     for (unsigned i = 0; i < route_count; ++i)
         if (routes[i].bus == bus && routes[i].id == id) return CAN_STATUS_DUPLICATE_ID;
-    if (route_count == 16) return CAN_STATUS_NO_RESOURCE;
+    if (route_count == BSP_CAN_MAX_RX_ROUTES) return CAN_STATUS_NO_RESOURCE;
     routes[route_count].bus = bus;
     routes[route_count].id = id;
     routes[route_count++].callback = callback;
@@ -46,30 +51,36 @@ int main(void)
     assert(DJIMotorInit()==CAN_STATUS_OK && init_count==0);
     assert(DJIMotorTransmit()==CAN_STATUS_OK && tx_count==0);
     enum { a=7, b=2, c=15, d=0, e=10 };
-    assert(DJIMotorRegister(a,CAN_BUS_1,DJI_GM6020,8)==CAN_STATUS_INVALID_ARGUMENT);
-    assert(DJIMotorRegister(a,CAN_BUS_1,DJI_M3508,0)==CAN_STATUS_INVALID_ARGUMENT);
-    assert(DJIMotorRegister(a,CAN_BUS_COUNT,DJI_M3508,1)==CAN_STATUS_INVALID_ARGUMENT);
-    assert(DJIMotorRegister(a,CAN_BUS_1,(DJI_MotorType)-1,1)==CAN_STATUS_INVALID_ARGUMENT);
-    assert(DJIMotorRegister(DJI_MOTOR_MAX_COUNT,CAN_BUS_1,DJI_M3508,1)==CAN_STATUS_INVALID_ARGUMENT);
-    assert(DJIMotorRegister((uint32_t)-1,CAN_BUS_1,DJI_M3508,1)==CAN_STATUS_INVALID_ARGUMENT);
+    assert(DetectRegister(IDX(a),100)==DETECT_STATUS_OK);
+    assert(DetectRegister(IDX(c),100)==DETECT_STATUS_OK);
+    assert(DetectRegister(IDX(d),100)==DETECT_STATUS_OK);
+    assert(DetectRegister(IDX(e),100)==DETECT_STATUS_OK);
+    assert(!DetectCheck(IDX(a)));
+    assert(DJIMotorRegister(IDX(a),CAN_BUS_1,DJI_GM6020,8)==CAN_STATUS_INVALID_ARGUMENT);
+    assert(DJIMotorRegister(IDX(a),CAN_BUS_1,DJI_M3508,0)==CAN_STATUS_INVALID_ARGUMENT);
+    assert(DJIMotorRegister(IDX(a),CAN_BUS_COUNT,DJI_M3508,1)==CAN_STATUS_INVALID_ARGUMENT);
+    assert(DJIMotorRegister(IDX(a),CAN_BUS_1,(DJI_MotorType)-1,1)==CAN_STATUS_INVALID_ARGUMENT);
+    assert(DJIMotorRegister(IDX(DJI_MOTOR_MAX_COUNT),CAN_BUS_1,DJI_M3508,1)==CAN_STATUS_INVALID_ARGUMENT);
+    assert(DJIMotorRegister(IDX((uint32_t)-1),CAN_BUS_1,DJI_M3508,1)==CAN_STATUS_INVALID_ARGUMENT);
     register_result=CAN_STATUS_NO_RESOURCE;
-    assert(DJIMotorRegister(a,CAN_BUS_1,DJI_M3508,1)==CAN_STATUS_NO_RESOURCE);
+    assert(DJIMotorRegister(IDX(a),CAN_BUS_1,DJI_M3508,1)==CAN_STATUS_NO_RESOURCE);
     register_result=CAN_STATUS_OK;
-    assert(DJIMotorRegister(a,CAN_BUS_1,DJI_M2006,1)==CAN_STATUS_OK);
-    assert(DJIMotorRegister(b,CAN_BUS_1,DJI_M3508,4)==CAN_STATUS_OK);
-    assert(DJIMotorRegister(c,CAN_BUS_1,DJI_M3508,5)==CAN_STATUS_OK);
+    assert(DJIMotorRegister(IDX(a),CAN_BUS_1,DJI_M2006,1)==CAN_STATUS_OK);
+    assert(DJIMotorRegister(IDX(b),CAN_BUS_1,DJI_M3508,4)==CAN_STATUS_OK);
+    assert(DJIMotorRegister(IDX(c),CAN_BUS_1,DJI_M3508,5)==CAN_STATUS_OK);
     // 新硬件但重复软件编号不能覆盖已有绑定，也不能占用BSP路由。
-    assert(DJIMotorRegister(a,CAN_BUS_3,DJI_M3508,2)==CAN_STATUS_DUPLICATE_ID);
-    assert(DJIMotorRegister(d,CAN_BUS_1,DJI_GM6020,1)==CAN_STATUS_DUPLICATE_ID);
-    assert(DJIMotorRegister(d,CAN_BUS_1,DJI_M3508,1)==CAN_STATUS_DUPLICATE_ID);
-    assert(DJIMotorRegister(d,CAN_BUS_2,DJI_GM6020,1)==CAN_STATUS_OK);
-    assert(DJIMotorRegister(e,CAN_BUS_3,DJI_GM6020,7)==CAN_STATUS_OK);
+    assert(DJIMotorRegister(IDX(a),CAN_BUS_3,DJI_M3508,2)==CAN_STATUS_DUPLICATE_ID);
+    assert(DJIMotorRegister(IDX(d),CAN_BUS_1,DJI_GM6020,1)==CAN_STATUS_DUPLICATE_ID);
+    assert(DJIMotorRegister(IDX(d),CAN_BUS_1,DJI_M3508,1)==CAN_STATUS_DUPLICATE_ID);
+    assert(DJIMotorRegister(IDX(d),CAN_BUS_2,DJI_GM6020,1)==CAN_STATUS_OK);
+    assert(DJIMotorRegister(IDX(e),CAN_BUS_3,DJI_GM6020,7)==CAN_STATUS_OK);
     assert(route_count==5);
     init_result[0]=CAN_STATUS_HAL_ERROR;
     assert(DJIMotorInit()==CAN_STATUS_HAL_ERROR && init_count==3);
     init_result[0]=CAN_STATUS_OK;
     assert(DJIMotorInit()==CAN_STATUS_OK && init_count==6);
     Feed(CAN_BUS_1,0x201,8000);
+    assert(DetectCheck(IDX(a)) && !DetectCheck(IDX(c)));
     assert(dji_motor_measure[a].total_ecd==8000 && dji_motor_measure[a].round_cnt==0);
     assert(dji_motor_measure[a].speed_rpm==-100 && dji_motor_measure[a].given_current==-1234);
     Feed(CAN_BUS_1,0x201,100);
@@ -78,14 +89,20 @@ int main(void)
     assert(dji_motor_measure[a].total_ecd==8000);
     Feed(CAN_BUS_1,0x205,0);
     Feed(CAN_BUS_2,0x205,4100);
+    assert(DetectCheck(IDX(c)) && DetectCheck(IDX(d)));
     assert(dji_motor_measure[c].ecd==0 && dji_motor_measure[d].ecd==4100);
     Feed(CAN_BUS_3,0x20B,8191);
     assert(dji_motor_measure[e].ecd==8191);
+    tick=99;
     Feed(CAN_BUS_3,0x20B,8192);
     assert(dji_motor_measure[e].ecd==8191);
     CAN_RxFrame bad={.bus=CAN_BUS_1,.id=0x201,.length=7};
     routes[0].callback(bad);
     assert(dji_motor_measure[a].ecd==8000);
+    tick=100;
+    assert(!DetectCheck(IDX(a)) && !DetectCheck(IDX(e))); // 非法编码器、短帧均没有续期
+    Feed(CAN_BUS_1,0x201,8000);
+    assert(DetectCheck(IDX(a)) && !DetectCheck(IDX(e))); // 有效反馈恢复且不影响其他设备
 
     dji_motor_output[a]=20000; dji_motor_output[b]=-20000;
     dji_motor_output[c]=1234; dji_motor_output[d]=32767; dji_motor_output[e]=-32768;
@@ -111,10 +128,22 @@ int main(void)
         {
             while(index==a || index==b || index==c || index==d || index==e) ++index;
             if(index>=DJI_MOTOR_MAX_COUNT) break;
-            if(DJIMotorRegister(index,(CAN_Bus)bus,DJI_M3508,(uint8_t)id)==CAN_STATUS_OK) ++index;
+            if(DJIMotorRegister(IDX(index),(CAN_Bus)bus,DJI_M3508,(uint8_t)id)==CAN_STATUS_OK) ++index;
         }
-    assert(route_count==16);
-    assert(DJIMotorRegister(a,CAN_BUS_3,DJI_GM6020,6)==CAN_STATUS_DUPLICATE_ID);
-    puts("DJI registration/group transmit tests passed");
+    assert(route_count==25);
+    assert(DJIMotorRegister(IDX(a),CAN_BUS_3,DJI_GM6020,6)==CAN_STATUS_DUPLICATE_ID);
+    assert(DJIMotorRegister(REMOTE_MAIN,CAN_BUS_1,DJI_M3508,2)==CAN_STATUS_INVALID_ARGUMENT);
+    assert(index > 16);
+    Feed(CAN_BUS_3,0x208,4567);
+    assert(dji_motor_measure[index-1].ecd==4567);
+    dji_motor_output[index-1]=777;
+    tx_count=0;
+    memset(tx_result,0,sizeof(tx_result));
+    assert(DJIMotorTransmit()==CAN_STATUS_OK);
+    unsigned found=0;
+    for(unsigned i=0;i<tx_count;++i)
+        if(sent[i].bus==CAN_BUS_3 && sent[i].id==0x1FF) { assert(Value(i,3)==777); found=1; }
+    assert(found);
+    puts("DJI ModuleIndex / 25 motors tests passed");
     return 0;
 }

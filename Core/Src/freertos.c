@@ -121,23 +121,17 @@ void MX_FREERTOS_Init(void) {
   */
 /* USER CODE END Header_StartDefaultTask */
 
-enum
-{
-  MOTOR_CHASSIS_LF = 0,
-};
+
 
 void StartDefaultTask(void const * argument)
 {
   /* init code for USB_DEVICE */
   MX_USB_DEVICE_Init();
-  DJIMotorRegister(MOTOR_CHASSIS_LF,CAN_BUS_1,DJI_GM6020,2);
-  DJIMotorInit();
+
   /* USER CODE BEGIN StartDefaultTask */
   /* Infinite loop */
   for(;;)
   {
-    dji_motor_output[MOTOR_CHASSIS_LF] = 30000;
-    DJIMotorTransmit();
     osDelay(1);
   }
   /* USER CODE END StartDefaultTask */

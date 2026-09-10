@@ -2,6 +2,7 @@
 #ifndef DJI_MOTOR_H
 #define DJI_MOTOR_H
 #include "Can/bsp_can.h"
+#include "Module.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -9,7 +10,7 @@ extern "C" {
 
 #define DJI_MOTOR_RX_BASE  0x201U
 #define DJI_MOTOR_RX_COUNT 11U
-#define DJI_MOTOR_MAX_COUNT BSP_CAN_MAX_RX_ROUTES
+#define DJI_MOTOR_MAX_COUNT MODULE_COUNT
 #define DJI_MOTOR_TX_200   0x200U
 #define DJI_MOTOR_TX_1FF   0x1FFU
 #define DJI_MOTOR_TX_2FF   0x2FFU
@@ -35,14 +36,14 @@ typedef struct
     float total_angle_deg;
 } DJI_MotorMeasure;
 
-/** @brief 下标为应用层定义并传入 Register 的固定编号，与注册顺序无关。
+/** @brief 下标为Module.h的设备名称，例如MOTOR_YAW，与注册顺序无关。
  *  中断更新，上层直接读取。
  *  volatile 不保证多字段快照一致；需要时由上层短临界区复制。
  */
 extern volatile DJI_MotorMeasure dji_motor_measure[DJI_MOTOR_MAX_COUNT];
 
 /** @brief 上层填写原始给定，Transmit 按型号限幅并分组发送，默认零。
- *  输出和反馈使用同一个注册编号；由同一电机任务计算、填写和发送。
+ *  输出和反馈使用同一个设备名称；由同一电机任务计算、填写和发送。
  */
 extern int16_t dji_motor_output[DJI_MOTOR_MAX_COUNT];
 
@@ -57,8 +58,9 @@ CAN_Status DJIMotorInit(void);
 
 /**
  * @brief 绑定固定软件编号与实际电机，自动计算反馈 ID 和发送组，不启动总线。
- * @param[in] index 应用层定义的软件编号，范围 0..DJI_MOTOR_MAX_COUNT-1。
- *                  对应反馈和输出数组下标，允许跳号、乱序注册。
+ * @param[in] index Module.h中的设备枚举，例如MOTOR_YAW，范围0..MODULE_COUNT-1。
+ *                  直接作为反馈/输出数组下标，允许乱序注册。
+ *                  应用负责选择电机名称，未注册为电机的列表项不参与发送。
  * @param[in] bus 电机连接的 CAN 总线：CAN_BUS_1、CAN_BUS_2 或 CAN_BUS_3。
  * @param[in] type 电机型号：DJI_M2006、DJI_M3508 或 DJI_GM6020。
  *                 用于选择协议 ID、发送分组和给定限幅。
@@ -70,10 +72,11 @@ CAN_Status DJIMotorInit(void);
  * @retval CAN_STATUS_NO_RESOURCE BSP 接收路由容量不足。
  * @pre 在启动 CAN 和控制任务之前串行调用。
  * @note 失败不占用编号，不提供注销；同一电机只注册一次。
+ *       若需掉线检测，启动CAN前另行 DetectRegister(index, timeout_ms)。
+ *       有效反馈自动DetectUpdate(index)，周期DetectCheck()后读取detect_list[index].status。
  *       多圈计算要求相邻反馈间转动小于半圈；首帧多圈角度等于单圈角度。
  */
-CAN_Status DJIMotorRegister(uint32_t index, CAN_Bus bus, DJI_MotorType type, uint8_t motor_id);
-//todo；这里的index传参数是用的32—t，我觉得是不对的，应该有一个.h去注册所有实例，分配编号，但是这个该放到哪层呢？
+CAN_Status DJIMotorRegister(ModuleIndex index, CAN_Bus bus, DJI_MotorType type, uint8_t motor_id);
 /**
  * @brief 统一发送所有已注册电机的给定，每个已用组一帧，无传入参数。
  * @pre 已成功调用 DJIMotorInit；上层先填写 dji_motor_output[index]。

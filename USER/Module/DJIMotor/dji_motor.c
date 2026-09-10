@@ -1,5 +1,6 @@
 /** @brief 参考 26_infantry/User/App/can_receive.c 的直接解析、分组发送方式。 */
 #include "dji_motor.h"
+#include "detect.h"
 
 volatile DJI_MotorMeasure dji_motor_measure[DJI_MOTOR_MAX_COUNT];
 int16_t dji_motor_output[DJI_MOTOR_MAX_COUNT];
@@ -47,6 +48,7 @@ static void DJIMotorDecode(CAN_RxFrame frame)
     motor.total_angle_deg = (float)motor.total_ecd * (360.0f / 8192.0f);
     motor.received = 1U;
     dji_motor_measure[index] = motor;
+    DetectUpdate((ModuleIndex)index);
 }
 
 CAN_Status DJIMotorInit(void)
@@ -63,19 +65,20 @@ CAN_Status DJIMotorInit(void)
     return result;
 }
 
-CAN_Status DJIMotorRegister(uint32_t index, CAN_Bus bus, DJI_MotorType type, uint8_t motor_id)
+CAN_Status DJIMotorRegister(ModuleIndex index, CAN_Bus bus, DJI_MotorType type, uint8_t motor_id)
 {
     uint32_t rx_id;
     uint8_t group, slot;
     CAN_Status status;
-    if (index >= DJI_MOTOR_MAX_COUNT || (uint32_t)bus >= CAN_BUS_COUNT || (uint32_t)type > DJI_GM6020 ||
+    if ((uint32_t)index >= DJI_MOTOR_MAX_COUNT ||
+        (uint32_t)bus >= CAN_BUS_COUNT || (uint32_t)type > DJI_GM6020 ||
         motor_id == 0 || motor_id > (type == DJI_GM6020 ? 7 : 8))
         return CAN_STATUS_INVALID_ARGUMENT;
     if (motors[index].registered) return CAN_STATUS_DUPLICATE_ID;
     rx_id = (type == DJI_GM6020 ? 0x204U : 0x200U) + motor_id;
     group = (motor_id <= 4 ? 0 : 1) + (type == DJI_GM6020 ? 1 : 0);
     slot = (motor_id - 1) % 4;
-    for (uint8_t i = 0; i < DJI_MOTOR_MAX_COUNT; ++i)
+    for (uint32_t i = 0; i < DJI_MOTOR_MAX_COUNT; ++i)
         if (motors[i].registered && motors[i].bus == bus && (motors[i].rx_id == rx_id ||
             (motors[i].group == group && motors[i].slot == slot)))
             return CAN_STATUS_DUPLICATE_ID;
@@ -95,7 +98,7 @@ CAN_Status DJIMotorTransmit(void)
 {
     uint8_t data[CAN_BUS_COUNT][3][8] = {0};
     CAN_Status result = CAN_STATUS_OK;
-    for (uint8_t i = 0; i < DJI_MOTOR_MAX_COUNT; ++i)
+    for (uint32_t i = 0; i < DJI_MOTOR_MAX_COUNT; ++i)
     {
         if (!motors[i].registered) continue;
         int16_t output = dji_motor_output[i];
