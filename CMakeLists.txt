@@ -49,6 +49,8 @@ else ()
 endif ()
 
 include_directories(Core/Inc
+        USER/Module/DJIMotor
+        USER/Algorithm/PID
         USER/BSP USB_DEVICE/App
         USB_DEVICE/Target
         Drivers/STM32H7xx_HAL_Driver/Inc
@@ -65,7 +67,7 @@ include_directories(Core/Inc
 
 add_definitions(-DDEBUG -DUSE_PWR_LDO_SUPPLY -DUSE_HAL_DRIVER -DSTM32H723xx)
 
-file(GLOB_RECURSE SOURCES "Core/*.*" "USER/*.*" "Middlewares/*.*" "USB_DEVICE/*.*" "Drivers/*.*" "USER/*.*")
+file(GLOB_RECURSE SOURCES CONFIGURE_DEPENDS "Core/*.*" "USER/*.*" "Middlewares/*.*" "USB_DEVICE/*.*" "Drivers/*.*")
 
 set(LINKER_SCRIPT ${CMAKE_SOURCE_DIR}/STM32H723VGTX_FLASH.ld)
 
