@@ -49,6 +49,8 @@ else ()
 endif ()
 
 include_directories(Core/Inc
+        USER/Module/LED
+        USER/Module/Buzzer
         USER/Module/DJIMotor
         USER/Module
         USER/BSP/Uart

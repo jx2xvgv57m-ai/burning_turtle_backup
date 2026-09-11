@@ -19,12 +19,15 @@
 
 /* Includes ------------------------------------------------------------------*/
 #include "bsp_uart.h"
+#include "buzzer.h"
 #include "FreeRTOS.h"
 #include "task.h"
 #include "main.h"
 #include "cmsis_os.h"
 #include "detect.h"
 #include "dji_motor.h"
+#include "led.h"
+#include "pid.h"
 #include "Referee.h"
 
 /* Private includes ----------------------------------------------------------*/
@@ -132,20 +135,24 @@ void StartDefaultTask(void const * argument)
   MX_USB_DEVICE_Init();
   RefereeRegister(REFREE,UART_PORT_1,115200);
   DJIMotorRegister(MOTOR_CHASSIS_LF,CAN_BUS_2,DJI_GM6020,2);
-
+  PID motor;
   DJIMotorInit();
   RefereeInit();
-
+  PIDInit(&motor, 5.0f, 0.1f, 0.0f, 10000.0f, -10000.0f);
 
   DetectRegister(MOTOR_CHASSIS_LF, 100);
   DetectRegister(REFREE, 100);
+  int rpm_set = 100;
+
   /* USER CODE BEGIN StartDefaultTask */
   /* Infinite loop */
   for(;;)
   {
-    dji_motor_output[MOTOR_CHASSIS_LF] = 10000;
+    dji_motor_output[MOTOR_CHASSIS_LF] = PIDCalculate(&motor, dji_motor_measure[MOTOR_CHASSIS_LF].speed_rpm, rpm_set);
+    LEDSetBlink(0, 0, 255, 1,2000); // 每 2 秒闪 1 次
     DJIMotorTransmit();  // 所有电机计算完后，每周期调用一次
     DetectCheck();
+    LEDUpdate();
     osDelay(1);
   }
   /* USER CODE END StartDefaultTask */
@@ -155,3 +162,4 @@ void StartDefaultTask(void const * argument)
 /* USER CODE BEGIN Application */
 
 /* USER CODE END Application */
+
