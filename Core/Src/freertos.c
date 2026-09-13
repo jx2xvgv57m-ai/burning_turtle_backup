@@ -42,6 +42,8 @@
 #include "led.h"
 #include "pid.h"
 #include "Referee.h"
+#include "lv_port.h"
+#include "monitor.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -64,6 +66,7 @@
 
 /* USER CODE END Variables */
 osThreadId defaultTaskHandle;
+osThreadId monitorTaskHandle;
 
 /* Private function prototypes -----------------------------------------------*/
 /* USER CODE BEGIN FunctionPrototypes */
@@ -124,6 +127,9 @@ void MX_FREERTOS_Init(void) {
 
   /* USER CODE BEGIN RTOS_THREADS */
   /* add threads, ... */
+  /* 监测器任务：LCD + 摇杆 + LVGL 全部收拢到此任务，不占用电控循环（优先级低于 defaultTask）。 */
+  osThreadDef(monitorTask, MonitorTask, osPriorityBelowNormal, 0, 2048);
+  monitorTaskHandle = osThreadCreate(osThread(monitorTask), NULL);
   /* USER CODE END RTOS_THREADS */
 
 }
@@ -153,11 +159,11 @@ void StartDefaultTask(void const * argument)
   PID motor;
   PID motor2;
   DJIMotorInit();
-  LCD_Init();
   DMMotorInit();
-  LCDJoystickInit();
   PIDInit(&motor, 5.0f, 0.1f, 0.0f, 10000.0f, -10000.0f);
 
+  DetectRegister(MODULE_MOTOR_6020_TEST, 100);
+  DetectRegister(MODULE_MOTOR_4310_TEST, 100);
   DetectRegister(MODULE_MOTOR_2006_TEST, 100);
   float rpm_set = 100;
 
@@ -170,7 +176,6 @@ void StartDefaultTask(void const * argument)
     dji_motor_output[MODULE_MOTOR_6020_TEST] =  PIDCalculate(&motor, dji_motor_measure[MODULE_MOTOR_6020_TEST].speed_rpm, rpm_set);
     dji_motor_output[MODULE_MOTOR_2006_TEST] =  PIDCalculate(&motor2, dji_motor_measure[MODULE_MOTOR_2006_TEST].speed_rpm, rpm_set);
     LEDSetBlink(0, 0, 255, 1,2000); // 每 2 秒闪 1 次
-    LCD_ShowString(20, 20, (const uint8_t *)"dmBot", WHITE, BLACK, 24, 0);
 
     dm_motor_output[MODULE_MOTOR_4310_TEST] = (DM_MotorOutput){
       .position = 10.0f,  // 目标位置，rad
@@ -180,10 +185,14 @@ void StartDefaultTask(void const * argument)
       .torque   = 0.0f   // 前馈转矩，N·m
   };
 
-    LCDJoystickUpdate();
     DJIMotorTransmit();  // 所有电机计算完后，每周期调用一次
     DMMotorTransmit();
     DetectCheck();
+    /* 设备在线状态接入监测器界面（与 module_device_meta 同下标） */
+    for (uint32_t i = 0U; i < (uint32_t)MODULE_COUNT; ++i)
+    {
+        Monitor_SetDeviceOnline((ModuleIndex)i, (uint8_t)detect_list[i].status);
+    }
     LEDUpdate();
 
     osDelay(1);

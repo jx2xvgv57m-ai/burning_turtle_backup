@@ -15,4 +15,17 @@ typedef enum Module_list
     MODULE_COUNT /**< 列表长度，自动决定模块数组容量，不是有效设备。 */
 } ModuleIndex;
 
+/** @brief 设备显示元数据：ModuleIndex -> 界面显示名（UTF-8）。 */
+typedef struct
+{
+    ModuleIndex index;   /**< 设备枚举，便于自检。 */
+    uint32_t    reserve; /**< 预留：分组/图标/告警等级等后续扩展。 */
+    const char *name;    /**< 界面显示名。 */
+} Module_DeviceMeta;
+
+/** @brief 设备显示名表（与 detect_list 同下标），由 USER/Module/Monitor/monitor.c 定义。
+ *  新增设备时在其定义处补一行；若显示名含新的汉字，需重跑 tools/gen_font_cn.py 生成字库。
+ */
+extern const Module_DeviceMeta module_device_meta[MODULE_COUNT];
+
 #endif

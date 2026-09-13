@@ -54,3 +54,6 @@ build
 *.jdebug*
 
 tests
+/.claude/
+/.npmcache/
+/tools/

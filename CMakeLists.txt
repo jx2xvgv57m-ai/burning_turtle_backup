@@ -73,11 +73,26 @@ include_directories(Core/Inc
         USER/*.*
 )
 
-include_directories(USER/BSP/Spi USER/BSP/Adc USER/Module/LCD)
+include_directories(USER/BSP/Spi USER/BSP/Adc USER/Module/LCD USER/Module/Monitor USER/LVGL USER/LVGL/lvgl)
 
 add_definitions(-DDEBUG -DUSE_PWR_LDO_SUPPLY -DUSE_HAL_DRIVER -DSTM32H723xx)
 
-file(GLOB_RECURSE SOURCES CONFIGURE_DEPENDS "Core/*.*" "USER/*.*" "Middlewares/*.*" "USB_DEVICE/*.*" "Drivers/*.*")
+file(GLOB_RECURSE SOURCES CONFIGURE_DEPENDS "Core/*.*" "Middlewares/*.*" "USB_DEVICE/*.*" "Drivers/*.*")
+
+# USER 应用代码（LVGL 库单独在下面收集，避免把可选 C++/汇编源一并编译）
+file(GLOB_RECURSE USER_SOURCES CONFIGURE_DEPENDS "USER/*.*")
+list(FILTER USER_SOURCES EXCLUDE REGEX "/USER/LVGL/lvgl/")
+list(APPEND SOURCES ${USER_SOURCES})
+
+# LVGL v9：只编译 C 核心，跳过可选 libs/drivers（外部依赖、C++、汇编）
+file(GLOB_RECURSE LVGL_SOURCES CONFIGURE_DEPENDS "USER/LVGL/lvgl/src/*.c")
+list(FILTER LVGL_SOURCES EXCLUDE REGEX "lvgl/src/(libs|drivers)/")
+list(FILTER LVGL_SOURCES EXCLUDE REGEX "lvgl/src/draw/sw/blend/(neon|helium)/")
+list(APPEND SOURCES ${LVGL_SOURCES})
+
+# lv_init() 无条件注册的内置原始图像解码器，不能随可选 libs 一起剔除
+file(GLOB LVGL_BIN_DECODER "USER/LVGL/lvgl/src/libs/bin_decoder/*.c")
+list(APPEND SOURCES ${LVGL_BIN_DECODER})
 
 set(LINKER_SCRIPT ${CMAKE_SOURCE_DIR}/STM32H723VGTX_FLASH.ld)
 
