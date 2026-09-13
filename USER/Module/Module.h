@@ -6,13 +6,11 @@
 
 typedef enum Module_list
 {
-    MOTOR_CHASSIS_LF = 0,
-    MOTOR_CHASSIS_RF,
-    MOTOR_YAW,
-    MOTOR_PITCH,
-    REMOTE_MAIN,
-    IMU_MAIN,
-    REFREE,
+    MODULE_MOTOR_6020_TEST = 0,
+    MODULE_MOTOR_4310_TEST,
+    MODULE_MOTOR_3508_TEST,
+    MODULE_MOTOR_2006_TEST,
+    MODULE_REMOTE_MAIN,
 
     MODULE_COUNT /**< 列表长度，自动决定模块数组容量，不是有效设备。 */
 } ModuleIndex;

@@ -52,6 +52,7 @@ include_directories(Core/Inc
         USER/Module/LED
         USER/Module/Buzzer
         USER/Module/DJIMotor
+        USER/Module/DMMotor
         USER/Module
         USER/BSP/Uart
         USER/Module/Detect
@@ -71,6 +72,8 @@ include_directories(Core/Inc
         Drivers/CMSIS/Include
         USER/*.*
 )
+
+include_directories(USER/BSP/Spi USER/Module/LCD)
 
 add_definitions(-DDEBUG -DUSE_PWR_LDO_SUPPLY -DUSE_HAL_DRIVER -DSTM32H723xx)
 

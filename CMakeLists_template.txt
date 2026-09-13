@@ -50,6 +50,9 @@ endif ()
 include_directories(${includes})
 include_directories(USER/BSP USER/Module USER/Module/DJIMotor USER/Module/Detect USER/Algorithm/PID)
 include_directories(USER/BSP/Uart)
+include_directories(USER/Module/DMMotor)
+
+include_directories(USER/BSP/Spi USER/Module/LCD)
 
 add_definitions(${defines})
 
