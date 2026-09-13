@@ -71,6 +71,7 @@ extern DM_MotorOutput dm_motor_output[DM_MOTOR_MAX_COUNT];
  *  已完成MX_FDCANx_Init；返回首个错误，仍尝试其他总线；失败可重试。
  */
 CAN_Status DMMotorInit(void);
+
 /** @brief 启动CAN/任务前串行注册；按值传参，无动态分配，不提供注销。
  * @param index Module.h设备编号，由应用保证不与其他电机库复用同一设备名称。
  * @param bus CAN_BUS_1/2/3。
@@ -92,7 +93,8 @@ CAN_Status DMMotorRegister(ModuleIndex index, CAN_Bus bus, DM_MotorMode mode,
  *  HAL_ERROR可能已入队，不要立即重复提交整批；零给定不等于失能。
  */
 CAN_Status DMMotorTransmit(void);
-/** @brief 向指定电机基础CAN_ID发送8字节管理命令（与参考例程一致）。
+
+/** @brief 向指定电机基础CAN_ID发送8字节管理命令。
  *  不等待反馈，不改变本地反馈状态；index须已注册，command须为枚举值。
  *  由控制任务与Transmit串行调用；保存零点由上层明确触发。
  *  返回CANTransmit结果；HAL_ERROR可能已入队，不要立即重发。

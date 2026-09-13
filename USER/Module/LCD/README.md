@@ -3,7 +3,7 @@
 来源：达妙 `CtrBoard-H7_LCD/User/lcd.c、lcd.h、lcdfont.h`。
 保留厂家 LCD 函数名称、参数、初始化序列和绘图算法；仅将
 `LCD_Writ_Bus` 的 SPI 发送改为 BSP 的 `SPITransmit`。
-当前移植使用硬件 SPI1，不包含软件 SPI、图片示例或按键 ADC 业务。
+当前移植使用硬件 SPI1，不包含软件 SPI、图片示例；摇杆由 lcd_joystick.c 独立提供。
 
 ## 调用
 
@@ -66,3 +66,29 @@ SPI1 时序已修正为模式 3（CPOL=HIGH、CPHA=2EDGE）：ST7789V2 手册
 第 56 页规定 SDA 在 SCL 上升沿采样，因此主控在下降沿更新数据。
 开启 MasterKeepIOState，避免逐字节 HAL 发送关闭 SPI 后释放引脚状态。
 该修正同步于 Core/Src/spi.c 和 burning_turtle.ioc；需重新烧录后验证屏幕。
+
+## 五向摇杆
+
+包含 `lcd_joystick.h`，初始化时调用 `LCDJoystickInit()`，检查返回值。
+它启动 ADC BSP，不依赖 LCD_Init，也不自动修改电机指令。
+任务中每 1~5ms 调用以下代码：
+
+```c
+if (LCDJoystickUpdate() == ADC_STATUS_OK)
+{
+    LCD_JoystickState joystick = LCDJoystickGetState();
+    if (joystick.valid && joystick.pressed == LCD_JOYSTICK_CENTER)
+    {
+        /* 本次更新产生中键按下事件，在这里处理确认操作。 */
+    }
+}
+```
+
+`key` 是持续方向，`pressed/released` 是本次更新的事件，下一次 Update 清除；
+长按不会重复触发，方向切换可同时产生旧方向释放、新方向按下。
+`valid=0` 表示还未去抖完成或采样不可用；必须检查后再使用方向。
+
+按原理图，0/0.66/1.32/1.98/2.64/3.3V 对应中/左/右/上/下/松开。
+使用 16 位 ADC 的相邻档位中点判定，稳定 20ms 才确认；中途抖动重新计时。
+不支持多方向同时按下。以实际 `raw` 测量校验阈值，不能套用原理图 12 位 ADC 数值。
+此次提供库和调用示例，未向现有电机实验任务绑定摇杆动作。

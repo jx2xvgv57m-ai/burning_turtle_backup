@@ -52,7 +52,7 @@ include_directories(USER/BSP USER/Module USER/Module/DJIMotor USER/Module/Detect
 include_directories(USER/BSP/Uart)
 include_directories(USER/Module/DMMotor)
 
-include_directories(USER/BSP/Spi USER/Module/LCD)
+include_directories(USER/BSP/Spi USER/BSP/Adc USER/Module/LCD)
 
 add_definitions(${defines})
 

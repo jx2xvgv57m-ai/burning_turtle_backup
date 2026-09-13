@@ -73,7 +73,7 @@ include_directories(Core/Inc
         USER/*.*
 )
 
-include_directories(USER/BSP/Spi USER/Module/LCD)
+include_directories(USER/BSP/Spi USER/BSP/Adc USER/Module/LCD)
 
 add_definitions(-DDEBUG -DUSE_PWR_LDO_SUPPLY -DUSE_HAL_DRIVER -DSTM32H723xx)
 

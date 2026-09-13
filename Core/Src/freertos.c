@@ -36,7 +36,9 @@
 #include "cmsis_os.h"
 #include "detect.h"
 #include "dji_motor.h"
+#include "dm_motor.h"
 #include "lcd.h"
+#include "lcd_joystick.h"
 #include "led.h"
 #include "pid.h"
 #include "Referee.h"
@@ -138,15 +140,28 @@ void StartDefaultTask(void const * argument)
   /* init code for USB_DEVICE */
   MX_USB_DEVICE_Init();
   DJIMotorRegister(MODULE_MOTOR_6020_TEST,CAN_BUS_2,DJI_GM6020,2);
+  DM_MotorLimit limit = {
+    .pos_min  = -12.5f,
+    .pos_max  =  12.5f,
+    .vel_min  = -30.0f,
+    .vel_max  =  30.0f,
+    .torq_min = -10.0f,
+    .torq_max =  10.0f
+};
+  DMMotorRegister(MODULE_MOTOR_4310_TEST,CAN_BUS_2,DM_MIT,0x01,0x21,limit);
+
   PID motor;
   PID motor2;
   DJIMotorInit();
   LCD_Init();
+  DMMotorInit();
+  LCDJoystickInit();
   PIDInit(&motor, 5.0f, 0.1f, 0.0f, 10000.0f, -10000.0f);
 
   DetectRegister(MODULE_MOTOR_2006_TEST, 100);
   float rpm_set = 100;
 
+  DMMotorSendCommand(MODULE_MOTOR_4310_TEST, DM_ENABLE);
   /* USER CODE BEGIN StartDefaultTask */
   /* Infinite loop */
   for(;;)
@@ -156,9 +171,21 @@ void StartDefaultTask(void const * argument)
     dji_motor_output[MODULE_MOTOR_2006_TEST] =  PIDCalculate(&motor2, dji_motor_measure[MODULE_MOTOR_2006_TEST].speed_rpm, rpm_set);
     LEDSetBlink(0, 0, 255, 1,2000); // 每 2 秒闪 1 次
     LCD_ShowString(20, 20, (const uint8_t *)"dmBot", WHITE, BLACK, 24, 0);
+
+    dm_motor_output[MODULE_MOTOR_4310_TEST] = (DM_MotorOutput){
+      .position = 10.0f,  // 目标位置，rad
+      .velocity = 10.0f,  // 目标速度，rad/s
+      .kp       = 30.0f,  // 位置刚度，范围 0～500
+      .kd       = 0.1f,  // 速度阻尼，范围 0～5
+      .torque   = 0.0f   // 前馈转矩，N·m
+  };
+
+    LCDJoystickUpdate();
     DJIMotorTransmit();  // 所有电机计算完后，每周期调用一次
+    DMMotorTransmit();
     DetectCheck();
     LEDUpdate();
+
     osDelay(1);
   }
   /* USER CODE END StartDefaultTask */
