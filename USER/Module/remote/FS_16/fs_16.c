@@ -1,5 +1,6 @@
 #include "fs_16.h"
 #include "bsp_uart.h"
+#include "detect.h"
 
 #include <stddef.h>
 
@@ -76,14 +77,18 @@ static bool RemoteFs16Receive(uint8_t data)
 static void RemoteReceive(UART_RxFrame frame)
 {
     for (uint16_t index = 0; index < frame.length; ++index)
-        (void)RemoteFs16Receive(frame.data[index]);
+        if (RemoteFs16Receive(frame.data[index])) DetectUpdate(frame.index);
 }
 
 UART_Status RemoteInit(ModuleIndex index, UART_Port port, uint32_t baudrate)
 {
     UART_Status status;
+    Detect_Status detect_status;
 
     if (remote_registered) return UARTInit(remote_port);
+    detect_status = DetectRegister(index, 50U);
+    if (detect_status != DETECT_STATUS_OK && detect_status != DETECT_STATUS_DUPLICATE_ID)
+        return UART_STATUS_INVALID_ARGUMENT;
     status = UARTRegisterWithFormat(index, port, baudrate, UART_FORMAT_8E2, RemoteReceive);
     if (status != UART_STATUS_OK) return status;
     remote_port = port;

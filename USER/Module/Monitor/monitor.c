@@ -14,12 +14,13 @@
 #include "lcd.h"
 #include "lcd_joystick.h"
 #include "cmsis_os.h"
+#include "DR16/dji_dr16.h"
 
 /** @brief monitor 任务周期（ms）。摇杆去抖 20ms，10ms 采样键值、按需重绘足够。 */
 #define MONITOR_TASK_PERIOD_MS 10U
 
 /* —— 内部状态（setter 可能来自其他任务，用 volatile）—— */
-static volatile Monitor_EnableState s_enable_state = MONITOR_ENABLE_AUTO;
+static volatile Monitor_EnableState s_enable_state = MONITOR_ENABLE_DISABLED;
 static volatile uint8_t s_device_online[MODULE_COUNT];
 
 /* —— Module.h 的设备显示名表（UTF-8，与 detect_list 同下标）—— */
@@ -51,6 +52,9 @@ void MonitorTask(void const *argument)
         MonitorUiTick();
         LvglHandler();
         osDelay(MONITOR_TASK_PERIOD_MS);
+        //todo:delete here
+        s_enable_state = remote_dji_dr16.switch_right;
+
     }
 }
 

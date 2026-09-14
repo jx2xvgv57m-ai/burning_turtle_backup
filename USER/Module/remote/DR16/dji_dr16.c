@@ -1,5 +1,6 @@
 #include "dji_dr16.h"
 #include "bsp_uart.h"
+#include "detect.h"
 
 #include <stddef.h>
 
@@ -28,8 +29,8 @@ static bool RemoteDecodeDjiDr16(const uint8_t frame[REMOTE_DJI_DR16_FRAME_LENGTH
     raw_channel[2] = Decode11(frame + 2, 6);
     raw_channel[3] = Decode11(frame + 4, 1);
     raw_channel[4] = (uint16_t)frame[16] | ((uint16_t)frame[17] << 8);
-    decoded.switch_left = (Remote_Switch)((frame[5] >> 4) & 0x03U);
-    decoded.switch_right = (Remote_Switch)((frame[5] >> 6) & 0x03U);
+    decoded.switch_right = (Remote_Switch)((frame[5] >> 4) & 0x03U);
+    decoded.switch_left = (Remote_Switch)((frame[5] >> 6) & 0x03U);
     if (decoded.switch_left == 0 || decoded.switch_right == 0) return false;
     for (uint8_t index = 0; index < 5U; ++index)
     {
@@ -64,14 +65,18 @@ static bool RemoteDjiDr16Receive(uint8_t data)
 static void RemoteReceive(UART_RxFrame frame)
 {
     for (uint16_t index = 0; index < frame.length; ++index)
-        (void)RemoteDjiDr16Receive(frame.data[index]);
+        if (RemoteDjiDr16Receive(frame.data[index])) DetectUpdate(frame.index);
 }
 
 UART_Status RemoteInit(ModuleIndex index, UART_Port port, uint32_t baudrate)
 {
     UART_Status status;
+    Detect_Status detect_status;
 
     if (remote_registered) return UARTInit(remote_port);
+    detect_status = DetectRegister(index, 50U);
+    if (detect_status != DETECT_STATUS_OK && detect_status != DETECT_STATUS_DUPLICATE_ID)
+        return UART_STATUS_INVALID_ARGUMENT;
     status = UARTRegisterWithFormat(index, port, baudrate, UART_FORMAT_8E1, RemoteReceive);
     if (status != UART_STATUS_OK) return status;
     remote_port = port;
