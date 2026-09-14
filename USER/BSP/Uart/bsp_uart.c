@@ -9,6 +9,7 @@ static struct
     UART_HandleTypeDef *handle;
     ModuleIndex index;
     uint32_t baudrate;
+    UART_Format format;
     UART_RxCallback callback;
     uint16_t rx_position;
     uint8_t tx_data[BSP_UART_MAX_DATA_SIZE];
@@ -21,17 +22,21 @@ static struct
     [UART_PORT_1] = {.handle=&huart1},
     [UART_PORT_2] = {.handle=&huart2},
     [UART_PORT_3] = {.handle=&huart3},
+    [UART_PORT_5] = {.handle=&huart5},
     [UART_PORT_7] = {.handle=&huart7},
     [UART_PORT_8] = {.handle=&huart8},
     [UART_PORT_9] = {.handle=&huart9},
     [UART_PORT_10] = {.handle=&huart10}
 };
 
+UART_HandleTypeDef huart5;
+DMA_HandleTypeDef hdma_uart5_rx;
+
 /* 独占缓存行；.bss位于DMA1可访问的RAM_D1。 */
 static uint8_t rx_data[UART_PORT_COUNT][BSP_UART_MAX_DATA_SIZE] __attribute__((aligned(32)));
 static uint8_t UsesDMA(UART_Port port)
 {
-    return port == UART_PORT_1 || port == UART_PORT_7 || port == UART_PORT_10;
+    return port == UART_PORT_1 || port == UART_PORT_5 || port == UART_PORT_7 || port == UART_PORT_10;
 }
 static UART_Status FromHAL(HAL_StatusTypeDef status)
 {
@@ -53,18 +58,67 @@ static UART_Status StartReceive(UART_Port port)
     return FromHAL(HAL_UARTEx_ReceiveToIdle_DMA(ports[port].handle, rx_data[port], BSP_UART_MAX_DATA_SIZE));
 }
 
-UART_Status UARTRegister(ModuleIndex index, UART_Port port, uint32_t baudrate, UART_RxCallback callback)
+static UART_Status UART5HardwareInit(void)
+{
+    GPIO_InitTypeDef gpio = {0};
+    RCC_PeriphCLKInitTypeDef clock = {0};
+
+    if (huart5.Instance != NULL) return UART_STATUS_OK;
+    clock.PeriphClockSelection = RCC_PERIPHCLK_UART5;
+    clock.Usart234578ClockSelection = RCC_USART234578CLKSOURCE_D2PCLK1;
+    if (HAL_RCCEx_PeriphCLKConfig(&clock) != HAL_OK) return UART_STATUS_HAL_ERROR;
+    __HAL_RCC_GPIOD_CLK_ENABLE();
+    __HAL_RCC_UART5_CLK_ENABLE();
+    __HAL_RCC_DMA1_CLK_ENABLE();
+
+    gpio.Pin = GPIO_PIN_2;
+    gpio.Mode = GPIO_MODE_AF_PP;
+    gpio.Pull = GPIO_NOPULL;
+    gpio.Speed = GPIO_SPEED_FREQ_LOW;
+    gpio.Alternate = GPIO_AF8_UART5;
+    HAL_GPIO_Init(GPIOD, &gpio);
+
+    huart5.Instance = UART5;
+    hdma_uart5_rx.Instance = DMA1_Stream1;
+    hdma_uart5_rx.Init.Request = DMA_REQUEST_UART5_RX;
+    hdma_uart5_rx.Init.Direction = DMA_PERIPH_TO_MEMORY;
+    hdma_uart5_rx.Init.PeriphInc = DMA_PINC_DISABLE;
+    hdma_uart5_rx.Init.MemInc = DMA_MINC_ENABLE;
+    hdma_uart5_rx.Init.PeriphDataAlignment = DMA_PDATAALIGN_BYTE;
+    hdma_uart5_rx.Init.MemDataAlignment = DMA_MDATAALIGN_BYTE;
+    hdma_uart5_rx.Init.Mode = DMA_CIRCULAR;
+    hdma_uart5_rx.Init.Priority = DMA_PRIORITY_VERY_HIGH;
+    hdma_uart5_rx.Init.FIFOMode = DMA_FIFOMODE_DISABLE;
+    if (HAL_DMA_Init(&hdma_uart5_rx) != HAL_OK) return UART_STATUS_HAL_ERROR;
+    __HAL_LINKDMA(&huart5, hdmarx, hdma_uart5_rx);
+
+    HAL_NVIC_SetPriority(DMA1_Stream1_IRQn, 5, 0);
+    HAL_NVIC_EnableIRQ(DMA1_Stream1_IRQn);
+    HAL_NVIC_SetPriority(UART5_IRQn, 5, 0);
+    HAL_NVIC_EnableIRQ(UART5_IRQn);
+    return UART_STATUS_OK;
+}
+
+UART_Status UARTRegisterWithFormat(ModuleIndex index, UART_Port port, uint32_t baudrate,
+                                   UART_Format format, UART_RxCallback callback)
 {
     if ((uint32_t)index >= MODULE_COUNT || (uint32_t)port >= UART_PORT_COUNT || baudrate == 0 || baudrate > 12500000U)
         return UART_STATUS_INVALID_ARGUMENT;
+    if ((uint32_t)format > UART_FORMAT_8E2) return UART_STATUS_INVALID_ARGUMENT;
     if (ports[port].registered) return UART_STATUS_ALREADY_REGISTERED;
     for (uint32_t i = 0; i < UART_PORT_COUNT; ++i)
         if (ports[i].registered && ports[i].index == index) return UART_STATUS_DUPLICATE_DEVICE;
     ports[port].index = index;
     ports[port].baudrate = baudrate;
+    ports[port].format = format;
     ports[port].callback = callback;
     ports[port].registered = 1;
     return UART_STATUS_OK;
+}
+
+UART_Status UARTRegister(ModuleIndex index, UART_Port port, uint32_t baudrate, UART_RxCallback callback)
+{
+    return UARTRegisterWithFormat(index, port, baudrate, UART_FORMAT_8N1, callback);
 }
 
 UART_Status UARTInit(UART_Port port)
@@ -76,15 +130,21 @@ UART_Status UARTInit(UART_Port port)
     handle = ports[port].handle;
     if (!ports[port].initialized)
     {
+        if (port == UART_PORT_5)
+        {
+            status = UART5HardwareInit();
+            if (status != UART_STATUS_OK) return status;
+        }
         UART_InitTypeDef previous_config = handle->Init;
         if (handle->Instance == NULL) return UART_STATUS_NOT_STARTED;
-        if (handle->gState != HAL_UART_STATE_READY || handle->RxState != HAL_UART_STATE_READY)
+        if (port != UART_PORT_5 &&
+            (handle->gState != HAL_UART_STATE_READY || handle->RxState != HAL_UART_STATE_READY))
             return UART_STATUS_BUSY;
         handle->Init.BaudRate = ports[port].baudrate;
-        handle->Init.WordLength = UART_WORDLENGTH_8B;
-        handle->Init.StopBits = UART_STOPBITS_1;
-        handle->Init.Parity = UART_PARITY_NONE;
-        handle->Init.Mode = UART_MODE_TX_RX;
+        handle->Init.WordLength = ports[port].format == UART_FORMAT_8N1 ? UART_WORDLENGTH_8B : UART_WORDLENGTH_9B;
+        handle->Init.StopBits = ports[port].format == UART_FORMAT_8E2 ? UART_STOPBITS_2 : UART_STOPBITS_1;
+        handle->Init.Parity = ports[port].format == UART_FORMAT_8N1 ? UART_PARITY_NONE : UART_PARITY_EVEN;
+        handle->Init.Mode = port == UART_PORT_5 ? UART_MODE_RX : UART_MODE_TX_RX;
         handle->Init.HwFlowCtl = UART_HWCONTROL_NONE;
         status = FromHAL(HAL_UART_Init(handle));
         if (status != UART_STATUS_OK)

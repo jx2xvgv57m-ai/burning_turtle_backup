@@ -53,6 +53,7 @@ include_directories(Core/Inc
         USER/Module/Buzzer
         USER/Module/DJIMotor
         USER/Module/DMMotor
+        USER/Module/remote
         USER/Module
         USER/BSP/Uart
         USER/Module/Detect

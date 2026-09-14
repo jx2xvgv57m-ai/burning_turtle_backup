@@ -20,8 +20,9 @@ extern "C" {
 /** @brief 车辆/电控使能状态（桌面占位字段）。 */
 typedef enum
 {
-    MONITOR_ENABLE_DISABLED = 0, /**< 未使能 */
-    MONITOR_ENABLE_ENABLED  = 1  /**< 已使能 */
+    MONITOR_ENABLE_DISABLED = 0, /**< 失能 */
+    MONITOR_ENABLE_ENABLED  = 1, /**< 使能 */
+    MONITOR_ENABLE_AUTO     = 2  /**< auto（占位） */
 } Monitor_EnableState;
 
 /** @brief 在 monitor 任务内调用一次：初始化 LCD、摇杆、LVGL 并构建界面。 */

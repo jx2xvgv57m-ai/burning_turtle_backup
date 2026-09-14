@@ -2,6 +2,7 @@
 #ifndef BSP_UART_H
 #define BSP_UART_H
 #include <stdint.h>
+#include "main.h"
 #include "Module.h"
 #ifdef __cplusplus
 extern "C" {
@@ -9,11 +10,15 @@ extern "C" {
 
 #define BSP_UART_MAX_DATA_SIZE 128U
 
+extern UART_HandleTypeDef huart5;
+extern DMA_HandleTypeDef hdma_uart5_rx;
+
 typedef enum
 {
     UART_PORT_1 = 0, /**< USART1。 */
     UART_PORT_2,     /**< USART2。 */
     UART_PORT_3,     /**< USART3。 */
+    UART_PORT_5,     /**< UART5，PD2_RX，DMA1 Stream1循环接收。 */
     UART_PORT_7,     /**< UART7。 */
     UART_PORT_8,     /**< UART8。 */
     UART_PORT_9,     /**< UART9。 */
@@ -32,6 +37,13 @@ typedef enum
     UART_STATUS_BUSY,
     UART_STATUS_HAL_ERROR
 } UART_Status;
+
+typedef enum
+{
+    UART_FORMAT_8N1 = 0,
+    UART_FORMAT_8E1,
+    UART_FORMAT_8E2
+} UART_Format;
 
 typedef struct
 {
@@ -61,6 +73,8 @@ typedef void (*UART_RxCallback)(UART_RxFrame frame);
  * @pre 初始化阶段串行调用；本版固定8数据位、无校验、1停止位、无流控。
  */
 UART_Status UARTRegister(ModuleIndex index, UART_Port port, uint32_t baudrate, UART_RxCallback callback);
+UART_Status UARTRegisterWithFormat(ModuleIndex index, UART_Port port, uint32_t baudrate,
+                                   UART_Format format, UART_RxCallback callback);
 
 /**
  * @brief 应用注册波特率；1/7/10启动循环DMA接收，其他端口中断接收。

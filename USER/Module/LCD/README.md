@@ -47,25 +47,11 @@ LCD_ShowChinese(20, 100, (uint8_t *)"\xB4\xEF\xC3\xEE\xBF\xC6\xBC\xBC",
 - 浮点函数内部使用 int16_t 存储放大后的值，有范围和格式限制。
 - 不提供自动裁剪、自动换行、菜单或按键解码。
 
-## 无显示时的调试观察
+## SPI1 模式 3
 
-在 Watch 中添加 `lcd_debug`，让程序运行后查看：
-
-- `init_stage`：1 复位延时，2 背光后延时，3 发送初始化命令，4 初始化函数结束。
-- `attempted_bytes` / `completed_bytes`：尝试/成功发送字节数。
-- `error_count`：发送失败次数；`first_error` 保存首次失败状态，不被后续成功覆盖。
-- `first_error_command`：首次失败时对应的 LCD 命令。
-- SPI 状态：0 成功、1 参数错误、2 未初始化、3 忙、4 超时、5 HAL 错误。
-
-若阶段长期停在 2，检查 HAL tick 是否递增；若停在 3，检查 SPI 返回状态和 tick。
-阶段 4 且错误数为零，仅证明 MCU 完成发送，不证明线路或屏幕接收正常；
-进一步测量 PB3 SCK、PD7 MOSI、PE15 CS、PD10 DC、PB11 RES 及屏幕供电。
-厂家超时仍为 65535ms，所以卡在第一次发送时计数可能暂未记录超时。
-
-SPI1 时序已修正为模式 3（CPOL=HIGH、CPHA=2EDGE）：ST7789V2 手册
-第 56 页规定 SDA 在 SCL 上升沿采样，因此主控在下降沿更新数据。
-开启 MasterKeepIOState，避免逐字节 HAL 发送关闭 SPI 后释放引脚状态。
-该修正同步于 Core/Src/spi.c 和 burning_turtle.ioc；需重新烧录后验证屏幕。
+SPI1 为模式 3（CPOL=HIGH、CPHA=2EDGE）：ST7789V2 手册第 56 页规定 SDA 在 SCL
+上升沿采样，因此主控在下降沿更新数据；开启 MasterKeepIOState，避免逐字节 HAL
+发送关闭 SPI 后释放引脚状态。配置同步于 Core/Src/spi.c 与 burning_turtle.ioc。
 
 ## 五向摇杆
 

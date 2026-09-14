@@ -40,24 +40,6 @@ extern "C" {
 /* 先完成 MX_GPIO_Init/MX_SPI1_Init；由单一任务调用完整 LCD 操作。
  * 中文字符串使用 GBK 双字节；本模块仅使用硬件 SPI1。
  */
-/** @brief 调试观察量；init_stage=4 仅表示初始化函数执行完毕，不代表屏幕应答。
- *  阶段：0 未开始，1 复位中，2 背光已开，3 发送寄存器，4 初始化结束。
- *  error_count=0 也不证明屏幕收到数据，SPI 是单向发送。
- */
-typedef struct
-{
-    uint32_t init_stage;
-    uint32_t attempted_bytes;
-    uint32_t completed_bytes;
-    uint32_t error_count;
-    SPI_Status last_status;
-    SPI_Status first_error;
-    uint8_t last_command;
-    uint8_t first_error_command;
-} LCD_DebugInfo;
-
-extern volatile LCD_DebugInfo lcd_debug;
-
 void LCD_Init(void); 						//LCD初始化
 void LCD_Writ_Bus(uint8_t dat);	// 模拟SPI时序
 void LCD_WR_DATA8(uint8_t dat);	// 写入一个字节

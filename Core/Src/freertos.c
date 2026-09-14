@@ -44,6 +44,7 @@
 #include "Referee.h"
 #include "lv_port.h"
 #include "monitor.h"
+#include "remote_ type.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -155,7 +156,7 @@ void StartDefaultTask(void const * argument)
     .torq_max =  10.0f
 };
   DMMotorRegister(MODULE_MOTOR_4310_TEST,CAN_BUS_2,DM_MIT,0x01,0x21,limit);
-
+  RemoteInit(MODULE_REMOTE_MAIN, UART_PORT_5, 100000);
   PID motor;
   PID motor2;
   DJIMotorInit();

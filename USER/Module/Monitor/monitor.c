@@ -1,6 +1,6 @@
 /**
  * @file monitor.c
- * @brief 监测器生命周期：独立 FreeRTOS 任务、初始化、数据接口与演示。
+ * @brief 监测器生命周期：独立 FreeRTOS 任务、初始化与数据接口。
  *
  * 设计约定：
  *  - LCD/摇杆/LVGL 全部收拢到 monitor 任务，避免与电控循环抢用；
@@ -18,11 +18,8 @@
 /** @brief monitor 任务周期（ms）。摇杆去抖 20ms，10ms 采样键值、按需重绘足够。 */
 #define MONITOR_TASK_PERIOD_MS 10U
 
-/** @brief 上电自检演示：置 1 时任务自动翻转状态以便观察 UI；接入真实数据后置 0。 */
-#define MONITOR_DEMO 0U
-
 /* —— 内部状态（setter 可能来自其他任务，用 volatile）—— */
-static volatile Monitor_EnableState s_enable_state = MONITOR_ENABLE_DISABLED;
+static volatile Monitor_EnableState s_enable_state = MONITOR_ENABLE_AUTO;
 static volatile uint8_t s_device_online[MODULE_COUNT];
 
 /* —— Module.h 的设备显示名表（UTF-8，与 detect_list 同下标）—— */
@@ -44,35 +41,12 @@ void MonitorInit(void)
     LvglHandler();       /* 立即刷出首屏，避免把整屏刷新拖进首次循环 */
 }
 
-#if MONITOR_DEMO
-/** @brief 演示：每 1s 翻转一次使能与设备在线状态，供上电观察 UI。 */
-static void MonitorDemoTick(void)
-{
-    static uint32_t last = 0U;
-    uint32_t now = HAL_GetTick();
-    if ((uint32_t)(now - last) < 1000U) return;
-    last = now;
-
-    static uint8_t phase = 0U;
-    phase = (uint8_t)(phase + 1U);
-
-    s_enable_state = (phase & 1U) ? MONITOR_ENABLE_ENABLED : MONITOR_ENABLE_DISABLED;
-    for (uint32_t i = 0U; i < MODULE_COUNT; ++i)
-    {
-        s_device_online[i] = (((uint8_t)i + phase) % 3U == 0U) ? 1U : 0U;
-    }
-}
-#endif
-
 void MonitorTask(void const *argument)
 {
     (void)argument;
     MonitorInit();
     for (;;)
     {
-#if MONITOR_DEMO
-        MonitorDemoTick();
-#endif
         LCDJoystickUpdate();
         MonitorUiTick();
         LvglHandler();

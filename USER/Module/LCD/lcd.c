@@ -1,12 +1,10 @@
 /** @file lcd.c
  * @brief 达妙 CtrBoard-H7_LCD 厂家驱动，SPI 发送适配至 BSP。
- * @note 保留厂家显示算法和 void 接口，传输结果可通过 lcd_debug 观察。
+ * @note 保留厂家显示算法和 void 接口。
  */
 #include "lcd.h"
 #include "bsp_spi.h"
 #include "lcdfont.h"
-
-volatile LCD_DebugInfo lcd_debug;
 
 /**
 ************************************************************************
@@ -21,23 +19,7 @@ volatile LCD_DebugInfo lcd_debug;
 void LCD_Writ_Bus(uint8_t dat)
 {
     LCD_CS_Clr();
-    SPI_Status status;
-    ++lcd_debug.attempted_bytes;
-    status = SPITransmit(SPI_BUS_1, &dat, 1U, 0xffffU);
-    lcd_debug.last_status = status;
-    if (status == SPI_STATUS_OK)
-    {
-        ++lcd_debug.completed_bytes;
-    }
-    else
-    {
-        if (lcd_debug.error_count == 0U)
-        {
-            lcd_debug.first_error = status;
-            lcd_debug.first_error_command = lcd_debug.last_command;
-        }
-        ++lcd_debug.error_count;
-    }
+    SPITransmit(SPI_BUS_1, &dat, 1U, 0xffffU);
     LCD_CS_Set();
 }
 /**
@@ -75,7 +57,6 @@ void LCD_WR_DATA(uint16_t dat)
 **/
 void LCD_WR_REG(uint8_t dat)
 {
-    lcd_debug.last_command = dat;
 	LCD_DC_Clr();//写命令
 	LCD_Writ_Bus(dat);
 	LCD_DC_Set();//写数据
@@ -783,8 +764,8 @@ void LCD_ShowPicture(uint16_t x,uint16_t y,uint16_t length,uint16_t width,const 
 **/
 void LCD_Init(void)
 {
-    lcd_debug = (LCD_DebugInfo){0};
-    lcd_debug.init_stage = 1U;
+    
+    
 	
 	LCD_RES_Clr();//复位
 	HAL_Delay(100);
@@ -792,11 +773,11 @@ void LCD_Init(void)
 	HAL_Delay(100);
 	
 	LCD_BLK_Set();//打开背光
-    lcd_debug.init_stage = 2U;
+    
   HAL_Delay(100);
 	
 	//************* Start Initial Sequence **********//
-	lcd_debug.init_stage = 3U;
+	
 	LCD_WR_REG(0x11); //Sleep out 
 	HAL_Delay(120);              //Delay 120ms 
 	//************* Start Initial Sequence **********// 
@@ -872,6 +853,6 @@ void LCD_Init(void)
 	LCD_WR_REG(0x21); 
 
 	LCD_WR_REG(0x29);
-    lcd_debug.init_stage = 4U;
+    
 }
 

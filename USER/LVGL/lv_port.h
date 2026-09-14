@@ -6,7 +6,7 @@
 extern "C" {
 #endif
 
-/** @brief 初始化 LVGL、显示、输入并创建首屏（鲸鱼 Demo）。
+/** @brief 初始化 LVGL（lv_init/tick/显示/输入），实际界面由 Monitor 构建。
  *  @note 必须在 MX_GPIO_Init/MX_SPI1_Init、LCD_Init()、LCDJoystickInit() 之后调用。
  */
 void LvglInit(void);

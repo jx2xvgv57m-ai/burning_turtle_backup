@@ -1,0 +1,11 @@
+#ifndef BURNING_TURTLE_REMOTE_COMMON_H
+#define BURNING_TURTLE_REMOTE_COMMON_H
+
+typedef enum
+{
+    REMOTE_SWITCH_UP = 1,
+    REMOTE_SWITCH_DOWN = 2,
+    REMOTE_SWITCH_MIDDLE = 3
+} Remote_Switch;
+
+#endif
