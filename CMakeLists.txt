@@ -55,6 +55,7 @@ include_directories(Core/Inc
         USER/Module/DMMotor
         USER/Module/remote
         USER/Module
+        USER/Module/Board_contact
         USER/BSP/Uart
         USER/Module/Detect
         USER/Module/Refree

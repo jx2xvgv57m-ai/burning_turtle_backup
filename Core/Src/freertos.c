@@ -45,6 +45,7 @@
 #include "lv_port.h"
 #include "monitor.h"
 #include "remote_ type.h"
+#include "board_protocol.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -123,7 +124,7 @@ void MX_FREERTOS_Init(void) {
 
   /* Create the thread(s) */
   /* definition and creation of defaultTask */
-  osThreadDef(defaultTask, StartDefaultTask, osPriorityNormal, 0, 512);
+  osThreadDef(defaultTask, StartDefaultTask, osPriorityNormal, 0, 1024);
   defaultTaskHandle = osThreadCreate(osThread(defaultTask), NULL);
 
   /* USER CODE BEGIN RTOS_THREADS */
@@ -147,6 +148,8 @@ void StartDefaultTask(void const * argument)
   /* init code for USB_DEVICE */
   MX_USB_DEVICE_Init();
   DJIMotorRegister(MODULE_MOTOR_6020_TEST,CAN_BUS_2,DJI_GM6020,2);
+  DJIMotorRegister(MODULE_MOTOR_2006_TEST,CAN_BUS_2,DJI_M2006,1);
+
   DM_MotorLimit limit = {
     .pos_min  = -12.5f,
     .pos_max  =  12.5f,
@@ -162,11 +165,13 @@ void StartDefaultTask(void const * argument)
   DJIMotorInit();
   DMMotorInit();
   PIDInit(&motor, 5.0f, 0.1f, 0.0f, 10000.0f, -10000.0f);
+  PIDInit(&motor2, 5.0f, 0.1f, 0.0f, 10000.0f, -10000.0f);
 
   DetectRegister(MODULE_MOTOR_6020_TEST, 100);
   DetectRegister(MODULE_MOTOR_4310_TEST, 100);
   DetectRegister(MODULE_MOTOR_2006_TEST, 100);
   float rpm_set = 100;
+  float rpm_set2 = 6000;
 
   DMMotorSendCommand(MODULE_MOTOR_4310_TEST, DM_ENABLE);
   /* USER CODE BEGIN StartDefaultTask */
@@ -175,7 +180,7 @@ void StartDefaultTask(void const * argument)
   {
 
     dji_motor_output[MODULE_MOTOR_6020_TEST] =  PIDCalculate(&motor, dji_motor_measure[MODULE_MOTOR_6020_TEST].speed_rpm, rpm_set);
-    dji_motor_output[MODULE_MOTOR_2006_TEST] =  PIDCalculate(&motor2, dji_motor_measure[MODULE_MOTOR_2006_TEST].speed_rpm, rpm_set);
+    dji_motor_output[MODULE_MOTOR_2006_TEST] =  PIDCalculate(&motor2, dji_motor_measure[MODULE_MOTOR_2006_TEST].speed_rpm, rpm_set2);
     LEDSetBlink(0, 0, 255, 1,2000); // 每 2 秒闪 1 次
 
     dm_motor_output[MODULE_MOTOR_4310_TEST] = (DM_MotorOutput){
