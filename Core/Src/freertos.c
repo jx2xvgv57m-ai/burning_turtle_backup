@@ -30,6 +30,7 @@
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
+#include "board_contact.h"
 #include "FreeRTOS.h"
 #include "task.h"
 #include "main.h"
@@ -55,7 +56,7 @@
 
 /* Private define ------------------------------------------------------------*/
 /* USER CODE BEGIN PD */
-
+extern BoardContactPacket board_contact_packet;;
 /* USER CODE END PD */
 
 /* Private macro -------------------------------------------------------------*/
@@ -174,6 +175,20 @@ void StartDefaultTask(void const * argument)
   DetectRegister(MODULE_MOTOR_6020_TEST, 100);
   DetectRegister(MODULE_MOTOR_4310_TEST, 100);
   DetectRegister(MODULE_MOTOR_2006_TEST, 100);
+
+
+
+  board_contact_packet = (BoardContactPacket){
+    .bus = CAN_BUS_3,
+    .id = 0x100,
+    .sender = SENDER_CHASSIS,
+    .data =  &remote_fs16.channel[0],
+    .length = sizeof(remote_fs16.channel[0])
+  };
+
+  BoardContactRegister(&board_contact_packet);
+
+  BoardContactInit(100);
   float rpm_set = 100;
   float rpm_set2 = 6000;
 
@@ -182,7 +197,7 @@ void StartDefaultTask(void const * argument)
   /* Infinite loop */
   for(;;)
   {
-
+    BoardContactTransmit(&board_contact_packet);
     dji_motor_output[MODULE_MOTOR_6020_TEST] =  PIDCalculate(&motor, dji_motor_measure[MODULE_MOTOR_6020_TEST].speed_rpm, rpm_set);
     dji_motor_output[MODULE_MOTOR_2006_TEST] =  PIDCalculate(&motor2, dji_motor_measure[MODULE_MOTOR_2006_TEST].speed_rpm, rpm_set2);
 #ifdef CHASSIS_BOARD
@@ -192,7 +207,7 @@ void StartDefaultTask(void const * argument)
 #endif
 
     dm_motor_output[MODULE_MOTOR_4310_TEST] = (DM_MotorOutput){
-      .position = 10.0f,  // 目标位置，rad
+      .position = 13.0f,  // 目标位置，rad
       .velocity = 10.0f,  // 目标速度，rad/s
       .kp       = 30.0f,  // 位置刚度，范围 0～500
       .kd       = 0.1f,  // 速度阻尼，范围 0～5

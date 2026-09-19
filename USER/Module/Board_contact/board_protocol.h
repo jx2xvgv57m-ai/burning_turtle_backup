@@ -51,3 +51,7 @@ _Static_assert(sizeof(BoardChassisRotation) <= 8, "BoardChassisRotation exceeds 
 _Static_assert(sizeof(BoardChassisFeedback) <= 8, "BoardChassisFeedback exceeds one CAN frame");
 _Static_assert(sizeof(BoardChassisRotationFeedback) <= 8, "BoardChassisRotationFeedback exceeds one CAN frame");
 //_Static_assert(sizeof(BoardRefereeData) <= 8, "BoardRefereeData exceeds one CAN frame");
+
+
+
+extern BoardContactPacket board_contact_packet;
