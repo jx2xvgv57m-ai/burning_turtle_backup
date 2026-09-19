@@ -72,7 +72,7 @@ include_directories(Core/Inc
         Middlewares/ST/STM32_USB_Device_Library/Class/CDC/Inc
         Drivers/CMSIS/Device/ST/STM32H7xx/Include
         Drivers/CMSIS/Include
-        USER/*.*
+        USER
 )
 
 include_directories(USER/BSP/Spi USER/BSP/Adc USER/Module/LCD USER/Module/Monitor USER/LVGL USER/LVGL/lvgl)
@@ -103,6 +103,21 @@ add_link_options(-mcpu=cortex-m7 -mthumb -mthumb-interwork)
 add_link_options(-T ${LINKER_SCRIPT})
 
 add_executable(${PROJECT_NAME}.elf ${SOURCES} ${LINKER_SCRIPT})
+
+# 板型由 CLion 的 CMake Profile / Preset 选择。
+set(BOARD_TYPE "CHASSIS" CACHE STRING "Board type")
+set_property(CACHE BOARD_TYPE PROPERTY STRINGS CHASSIS GIMBAL SINGLE)
+
+if(BOARD_TYPE STREQUAL "CHASSIS")
+    target_compile_definitions(${PROJECT_NAME}.elf PRIVATE DOUBLE_BOARD CHASSIS_BOARD)
+elseif(BOARD_TYPE STREQUAL "GIMBAL")
+    target_compile_definitions(${PROJECT_NAME}.elf PRIVATE DOUBLE_BOARD GIMBAL_BOARD)
+elseif(BOARD_TYPE STREQUAL "SINGLE")
+    target_compile_definitions(${PROJECT_NAME}.elf PRIVATE SINGLE_BOARD)
+else()
+    message(FATAL_ERROR "Unknown BOARD_TYPE: ${BOARD_TYPE}")
+endif()
+message(STATUS "Board type: ${BOARD_TYPE}")
 
 set(HEX_FILE ${PROJECT_BINARY_DIR}/${PROJECT_NAME}.hex)
 set(BIN_FILE ${PROJECT_BINARY_DIR}/${PROJECT_NAME}.bin)

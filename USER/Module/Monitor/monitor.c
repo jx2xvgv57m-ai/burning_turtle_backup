@@ -15,6 +15,7 @@
 #include "lcd_joystick.h"
 #include "cmsis_os.h"
 #include "DR16/dji_dr16.h"
+#include "FS_16/fs_16.h"
 
 /** @brief monitor 任务周期（ms）。摇杆去抖 20ms，10ms 采样键值、按需重绘足够。 */
 #define MONITOR_TASK_PERIOD_MS 10U
@@ -31,6 +32,8 @@ const Module_DeviceMeta module_device_meta[MODULE_COUNT] =
     [MODULE_MOTOR_3508_TEST] = { MODULE_MOTOR_3508_TEST, 0U, "电机3508" },
     [MODULE_MOTOR_2006_TEST] = { MODULE_MOTOR_2006_TEST, 0U, "电机2006" },
     [MODULE_REMOTE_MAIN]     = { MODULE_REMOTE_MAIN,     0U, "遥控器"   },
+    [MODULE_BOARD_CHASSIS]   = { MODULE_BOARD_CHASSIS,   0U, "下板"     },
+    [MODULE_BOARD_GIMBAL]    = { MODULE_BOARD_GIMBAL,    0U, "上板"     },
 };
 
 void MonitorInit(void)
@@ -53,7 +56,7 @@ void MonitorTask(void const *argument)
         LvglHandler();
         osDelay(MONITOR_TASK_PERIOD_MS);
         //todo:delete here
-        s_enable_state = remote_dji_dr16.switch_right;
+        s_enable_state = remote_fs16.switch_extra_right;
 
     }
 }

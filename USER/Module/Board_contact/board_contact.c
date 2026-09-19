@@ -2,6 +2,7 @@
 
 #if defined(DOUBLE_BOARD)
 #include <string.h>
+#include "detect.h"
 
 static BoardContactPacket *packets[BOARD_CONTACT_MAX_COUNT];
 static uint8_t packet_count;
@@ -31,6 +32,8 @@ static void BoardContactReceive(CAN_RxFrame frame)
             return;
         }
         memcpy(packet->data, frame.data, frame.length);
+        /* 任一匹配的合法帧都表示对端板已发送：续期看门狗。 */
+        DetectUpdate(BOARD_CONTACT_PEER_MODULE);
         return;
     }
 }
@@ -70,11 +73,21 @@ CAN_Status BoardContactRegister(BoardContactPacket *packet)
     return CAN_STATUS_OK;
 }
 
-CAN_Status BoardContactInit(void)
+CAN_Status BoardContactInit(uint32_t peer_timeout_ms)
 {
     uint8_t used[CAN_BUS_COUNT] = {0};
     CAN_Status result = CAN_STATUS_OK;
 
+    /* 先武装看门狗再启动CAN：总线启动后到达的首帧不会早于注册。 */
+    if (peer_timeout_ms != 0U)
+    {
+        Detect_Status detect = DetectRegister(BOARD_CONTACT_PEER_MODULE, peer_timeout_ms);
+        /* 已注册(DETECT_STATUS_DUPLICATE_ID)视为成功，保持Init可重入。 */
+        if (detect == DETECT_STATUS_INVALID_ARGUMENT && result == CAN_STATUS_OK)
+        {
+            result = CAN_STATUS_INVALID_ARGUMENT;
+        }
+    }
     for (uint8_t i = 0; i < packet_count; ++i)
     {
         used[packets[i]->bus] = 1;

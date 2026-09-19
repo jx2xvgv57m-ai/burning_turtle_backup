@@ -129,9 +129,12 @@ void MX_FREERTOS_Init(void) {
 
   /* USER CODE BEGIN RTOS_THREADS */
   /* add threads, ... */
+#ifdef CHASSIS_BOARD
   /* 监测器任务：LCD + 摇杆 + LVGL 全部收拢到此任务，不占用电控循环（优先级低于 defaultTask）。 */
   osThreadDef(monitorTask, MonitorTask, osPriorityBelowNormal, 0, 2048);
   monitorTaskHandle = osThreadCreate(osThread(monitorTask), NULL);
+#endif
+
   /* USER CODE END RTOS_THREADS */
 
 }
@@ -139,7 +142,7 @@ void MX_FREERTOS_Init(void) {
 /* USER CODE BEGIN Header_StartDefaultTask */
 /**
   * @brief  Function implementing the defaultTask thread.
-  * @param  argument: Not used
+  * @param  argument: Not used·
   * @retval None
   */
 /* USER CODE END Header_StartDefaultTask */
@@ -147,6 +150,7 @@ void StartDefaultTask(void const * argument)
 {
   /* init code for USB_DEVICE */
   MX_USB_DEVICE_Init();
+  osDelay(1000);
   DJIMotorRegister(MODULE_MOTOR_6020_TEST,CAN_BUS_2,DJI_GM6020,2);
   DJIMotorRegister(MODULE_MOTOR_2006_TEST,CAN_BUS_2,DJI_M2006,1);
 
@@ -181,7 +185,11 @@ void StartDefaultTask(void const * argument)
 
     dji_motor_output[MODULE_MOTOR_6020_TEST] =  PIDCalculate(&motor, dji_motor_measure[MODULE_MOTOR_6020_TEST].speed_rpm, rpm_set);
     dji_motor_output[MODULE_MOTOR_2006_TEST] =  PIDCalculate(&motor2, dji_motor_measure[MODULE_MOTOR_2006_TEST].speed_rpm, rpm_set2);
+#ifdef CHASSIS_BOARD
     LEDSetBlink(0, 0, 255, 1,2000); // 每 2 秒闪 1 次
+#elif defined(GIMBAL_BOARD)
+    LEDSetBlink(0, 255, 0, 1,2000);
+#endif
 
     dm_motor_output[MODULE_MOTOR_4310_TEST] = (DM_MotorOutput){
       .position = 10.0f,  // 目标位置，rad

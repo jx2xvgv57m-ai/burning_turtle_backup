@@ -2,7 +2,7 @@
 
 ```c
 CAN_Status BoardContactRegister(BoardContactPacket *packet);
-CAN_Status BoardContactInit(void);
+CAN_Status BoardContactInit(uint32_t peer_timeout_ms);
 CAN_Status BoardContactTransmit(BoardContactPacket *packet);
 ```
 
@@ -43,12 +43,13 @@ static BoardContactPacket chassis_config =
 CAN_Status status = BoardContactRegister(&chassis_config);
 if (status == CAN_STATUS_OK)
 {
-    status = BoardContactInit();
+    status = BoardContactInit(100); // 100ms 内未收到对端任何合法帧视为离线
 }
 ```
 
 先完成对应MX_FDCANx_Init，在启动CAN和业务任务之前注册所有配置。
-Init无参数，只启动配置用到的CAN，不自动发包；无配置时返回OK。
+Init 启动配置用到的CAN并武装对端板看门狗，不自动发包；无配置时返回OK。
+peer_timeout_ms 传 0 表示不启用看门狗；同一配置(bus,id)只注册一次。
 未注册或未主动发送的配置保持静默。
 
 ## 发送、接收
@@ -66,6 +67,22 @@ CAN_Status status = BoardContactTransmit(&chassis_config);
 数据在中断中修改；任务需要读取一致的一组字段时，由业务短临界区复制，不能把普通数据变量当成原子快照。
 发送由同一任务修改数据并调用，CAN BSP在调用期间复制数据，返回后即可继续修改发送数据。
 HAL_ERROR可能已入队，不立即重复发送。
+
+## 对端板看门狗
+
+复用 Detect 统一表（Module.h/detect_list），在 BoardContactInit 里注册、接收时自动续期：
+
+- 上板编译 `GIMBAL_BOARD`，检测下板，对应 `MODULE_BOARD_CHASSIS`；
+- 下板编译 `CHASSIS_BOARD`，检测上板，对应 `MODULE_BOARD_GIMBAL`；
+- 宏 `BOARD_CONTACT_PEER_MODULE` 按当前板型指向对端板，上层直接用它读状态。
+
+```c
+DetectCheck(); // 周期扫描（与电机、遥控器等设备共用）
+uint8_t peer_online = detect_list[BOARD_CONTACT_PEER_MODULE].status == DETECT_ONLINE;
+```
+
+任一匹配(bus,id)且长度一致的接收帧都会续期。看门狗只表示仍在通信，不校验帧内业务字段；
+首次收到对端帧前离线，恢复通信后在下一次 DetectCheck 变回在线。超时阈值按对端发送周期选择。
 
 ## 超长检查
 
