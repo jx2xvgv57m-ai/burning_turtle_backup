@@ -25,6 +25,7 @@ BoardContactPacket board_contact_packet;
 *********************************************************************************************************/
 void BoardContactTask(void const *argument) {
     (void)argument;
+    BoardContact_init();
     for (;;) {
         // 这里可以添加板间通信的处理逻辑
         BoardContactTransmit(&board_contact_packet);

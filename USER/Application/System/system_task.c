@@ -37,7 +37,7 @@ void RTOS_Register(void) {
     //云台板任务创建
 #ifdef GIMBAL_BOARD
     //云台任务创建
-    osThreadDef(gimbalTask, GimbalTask, osPriorityHigh, 0, 1024);
+    osThreadDef(gimbalTask, GimbalTask, osPriorityHigh, 0, 512);
     GimbalTaskHandle = osThreadCreate(osThread(gimbalTask), NULL);
 
     //监测器任务创建
@@ -45,7 +45,7 @@ void RTOS_Register(void) {
     monitorTaskHandle = osThreadCreate(osThread(monitorTask), NULL);
 
     //遥控任务创建
-    osThreadDef(remoteTask, RemoteTask, osPriorityBelowNormal, 0, 2048);
+    osThreadDef(remoteTask, RemoteTask, osPriorityBelowNormal, 0, 256);
     osThreadCreate(osThread(remoteTask), NULL);
 #endif
 
@@ -60,13 +60,21 @@ void RTOS_Register(void) {
 
 }
 void system_init(void) {
-    while (gimbal_init_flag && chassis_init_flag && BoardContact_init_flag) {
-        DJIMotorInit();
-        DMMotorInit();
-        BoardContactInit(100);
+
+#ifdef GIMBAL_BOARD
+    while (!gimbal_init_flag && !BoardContact_init_flag)
+#endif
+
+#ifdef CHASSIS_BOARD
+    while (chassis_init_flag && BoardContact_init_flag)
+#endif
+    {
+
         osDelay(5);
     }
-
+    DJIMotorInit();
+    DMMotorInit();
+    BoardContactInit(100);
 
 }
 

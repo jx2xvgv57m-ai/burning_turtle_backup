@@ -20,7 +20,7 @@ static uint32_t blink_phase;
 
 static HAL_StatusTypeDef LEDTransmit(uint8_t red, uint8_t green, uint8_t blue)
 {
-    uint8_t frame[LED_FRAME_BYTES] = {0};
+    static uint8_t frame[LED_FRAME_BYTES] = {0};
     const uint8_t grb[3] = {green, red, blue};
 
     if (hspi6.Instance != SPI6 || hspi6.State == HAL_SPI_STATE_RESET)

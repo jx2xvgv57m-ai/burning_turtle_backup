@@ -8,11 +8,13 @@
 
 void LEDTask(void const *argument) {
     (void)argument;
+
 #ifdef CHASSIS_BOARD
-    LEDSetBlink(0, 0, 255, 1,2000); // 每 2 秒闪 1 次
+    LEDSetBlink(0, 255, 255, 1,2000); // 每 2 秒闪 1 次
 #elif defined(GIMBAL_BOARD)
-    LEDSetBlink(0, 255, 0, 1,2000);
+    LEDSetBlink(0, 0, 255, 1,2000);
 #endif
+
     for (;;) {
         // 这里可以添加LED控制的处理逻辑
         LEDUpdate();

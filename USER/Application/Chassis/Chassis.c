@@ -5,6 +5,8 @@
 #include "Chassis.h"
 
 #include <stdbool.h>
+
+#include "cmsis_os.h"
 /*********************************************************************************************************
 *                                              内部函数声明
 *********************************************************************************************************/
@@ -24,9 +26,9 @@ bool chassis_init_flag = false;
 
 void ChassisTask(void const *argument) {
     (void)argument;
+    chassis_init();
     for (;;) {
-
-
+        osDelay(1);
     }
 }
 
