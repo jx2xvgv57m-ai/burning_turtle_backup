@@ -36,7 +36,11 @@ ADC_Status ADCInit(void)
     {
         return ADC_STATUS_HAL_ERROR;
     }
-    SCB_CleanInvalidateDCache_by_Addr((uint32_t *)dma_samples, sizeof(dma_samples));
+    /* Disabled D-cache may have uninitialized tags after power-on. */
+    if ((SCB->CCR & SCB_CCR_DC_Msk) != 0U)
+    {
+        SCB_CleanInvalidateDCache_by_Addr((uint32_t *)dma_samples, sizeof(dma_samples));
+    }
     if (HAL_ADC_Start_DMA(&hadc1, (uint32_t *)dma_samples, ADC_HALF_SAMPLES * 2U) != HAL_OK)
     {
         failed = 1U;
@@ -78,7 +82,10 @@ static void ADCPublish(uint32_t offset)
     uint32_t sum[ADC_INPUT_COUNT] = {0U};
     uint32_t i;
     if (failed) return;
-    SCB_InvalidateDCache_by_Addr((uint32_t *)&dma_samples[offset], 32);
+    if ((SCB->CCR & SCB_CCR_DC_Msk) != 0U)
+    {
+        SCB_InvalidateDCache_by_Addr((uint32_t *)&dma_samples[offset], 32);
+    }
     for (i = 0U; i < ADC_HALF_SAMPLES; i += ADC_INPUT_COUNT)
     {
         sum[0] += dma_samples[offset + i];

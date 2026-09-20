@@ -7,8 +7,8 @@
 static BoardContactPacket *packets[BOARD_CONTACT_MAX_COUNT];
 static uint8_t packet_count;
 
-//todo ;delete here
- BoardContactPacket board_contact_packet;
+
+
 
 static uint8_t BoardContactIsSender(sender_type sender)
 {

@@ -14,7 +14,7 @@
 #include "lcd.h"
 #include "lcd_joystick.h"
 #include "cmsis_os.h"
-#include "DR16/dji_dr16.h"
+#include "detect.h"
 #include "FS_16/fs_16.h"
 
 /** @brief monitor 任务周期（ms）。摇杆去抖 20ms，10ms 采样键值、按需重绘足够。 */
@@ -54,6 +54,12 @@ void MonitorTask(void const *argument)
         LCDJoystickUpdate();
         MonitorUiTick();
         LvglHandler();
+
+        for (uint32_t i = 0U; i < (uint32_t)MODULE_COUNT; ++i)
+        {
+            Monitor_SetDeviceOnline((ModuleIndex)i, (uint8_t)detect_list[i].status);
+        }
+
         osDelay(MONITOR_TASK_PERIOD_MS);
         //todo:delete here
         s_enable_state = remote_fs16.switch_extra_right;

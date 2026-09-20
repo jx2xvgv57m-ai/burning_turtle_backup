@@ -53,7 +53,11 @@ static UART_Status StartReceive(UART_Port port)
         ports[port].handle->hdmarx->Init.Mode != DMA_CIRCULAR) return UART_STATUS_HAL_ERROR;
     ports[port].rx_position = 0;
 #if defined(__DCACHE_PRESENT) && (__DCACHE_PRESENT == 1U)
-    SCB_CleanInvalidateDCache_by_Addr((uint32_t *)rx_data[port], BSP_UART_MAX_DATA_SIZE);
+    /* Cache presence does not mean it has been initialized and enabled. */
+    if ((SCB->CCR & SCB_CCR_DC_Msk) != 0U)
+    {
+        SCB_CleanInvalidateDCache_by_Addr((uint32_t *)rx_data[port], BSP_UART_MAX_DATA_SIZE);
+    }
 #endif
     return FromHAL(HAL_UARTEx_ReceiveToIdle_DMA(ports[port].handle, rx_data[port], BSP_UART_MAX_DATA_SIZE));
 }
@@ -199,7 +203,10 @@ void HAL_UARTEx_RxEventCallback(UART_HandleTypeDef *handle, uint16_t size)
             uint16_t previous = ports[i].rx_position;
             if (position > BSP_UART_MAX_DATA_SIZE || position == previous) break;
 #if defined(__DCACHE_PRESENT) && (__DCACHE_PRESENT == 1U)
-            SCB_InvalidateDCache_by_Addr((uint32_t *)rx_data[i], BSP_UART_MAX_DATA_SIZE);
+            if ((SCB->CCR & SCB_CCR_DC_Msk) != 0U)
+            {
+                SCB_InvalidateDCache_by_Addr((uint32_t *)rx_data[i], BSP_UART_MAX_DATA_SIZE);
+            }
 #endif
             if (position > previous)
             {

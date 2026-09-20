@@ -55,6 +55,13 @@ include_directories(Core/Inc
         USER/Module/DMMotor
         USER/Module/remote
         USER/Module
+        USER/Application
+        USER/Application/Chassis
+        USER/Application/Gimbal
+        USER/Application/Contact/Board_Contact
+        USER/Application/Contact/Remote
+        USER/Application/Gimbal
+        USER/Application/System
         USER/Module/Board_contact
         USER/BSP/Uart
         USER/Module/Detect
