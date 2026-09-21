@@ -1,7 +1,6 @@
-//
-// Created by 51791 on 2026/9/20.
-//
-
+/*********************************************************************************************************
+*                                              包含头文件
+*********************************************************************************************************/
 #include "system_task.h"
 #include "cmsis_os.h"
 #include "monitor.h"
@@ -12,14 +11,46 @@
 #include "detect.h"
 #include "dji_motor.h"
 #include "dm_motor.h"
+#include "Launcher.h"
 #include "led.h"
 #include "LED_Ctrl.h"
 #include "Remote.h"
 #include "remote_ type.h"
+/*********************************************************************************************************
+*                                              外部变量
+*********************************************************************************************************/
 
+/*********************************************************************************************************
+*                                              内部变量
+*********************************************************************************************************/
 osThreadId monitorTaskHandle;
 osThreadId GimbalTaskHandle;
 osThreadId ChassisTaskHandle;
+/*********************************************************************************************************
+*                                              内部函数声明
+*********************************************************************************************************/
+void system_init(void);
+
+
+
+void SystemTask(void const *argument) {
+    (void)argument;
+    //等待控制任务完成初始化
+    system_init();
+
+    RemoteInit(MODULE_REMOTE_MAIN, UART_PORT_5, 100000);
+
+    for (;;) {
+        DJIMotorTransmit();  // dji所有电机计算完后，每周期调用一次
+        DMMotorTransmit();   // DM所有电机计算完后，每周期调用一次
+        DetectCheck();       //设备在线检测
+        osDelay(1);
+    }
+}
+
+
+
+
 void RTOS_Register(void) {
 
     // 创建系统任务
@@ -34,6 +65,10 @@ void RTOS_Register(void) {
     osThreadDef(ledTask, LEDTask, osPriorityLow, 0, 128);
     osThreadCreate(osThread(ledTask), NULL);
 
+    //发射机构任务创建
+    osThreadDef(launcherTask, LauncherTask, osPriorityBelowNormal, 0, 256);
+    osThreadCreate(osThread(launcherTask), NULL);
+
     //云台板任务创建
 #ifdef GIMBAL_BOARD
     //云台任务创建
@@ -47,6 +82,8 @@ void RTOS_Register(void) {
     //遥控任务创建
     osThreadDef(remoteTask, RemoteTask, osPriorityBelowNormal, 0, 256);
     osThreadCreate(osThread(remoteTask), NULL);
+
+
 #endif
 
 
@@ -59,37 +96,21 @@ void RTOS_Register(void) {
 
 
 }
+
+
 void system_init(void) {
 
 #ifdef GIMBAL_BOARD
-    while (!gimbal_init_flag && !BoardContact_init_flag)
+    while (!gimbal_init_flag || !BoardContact_init_flag || !launcher_init_flag)
 #endif
-
 #ifdef CHASSIS_BOARD
-    while (chassis_init_flag && BoardContact_init_flag)
+        while (!chassis_init_flag || !BoardContact_init_flag || !launcher_init_flag)
 #endif
-    {
-
-        osDelay(5);
-    }
+        {
+            osDelay(5);
+        }
     DJIMotorInit();
     DMMotorInit();
     BoardContactInit(100);
 
-}
-
-void SystemTask(void const *argument) {
-    (void)argument;
-    //等待控制任务完成初始化
-    system_init();
-
-    RemoteInit(MODULE_REMOTE_MAIN, UART_PORT_5, 100000);
-
-    for (;;) {
-        DJIMotorTransmit();  // 所有电机计算完后，每周期调用一次
-        DMMotorTransmit();
-        DetectCheck();
-
-        osDelay(1);
-    }
 }

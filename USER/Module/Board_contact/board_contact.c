@@ -36,7 +36,7 @@ static void BoardContactReceive(CAN_RxFrame frame)
         }
         memcpy(packet->data, frame.data, frame.length);
         /* 任一匹配的合法帧都表示对端板已发送：续期看门狗。 */
-        DetectUpdate(BOARD_CONTACT_PEER_MODULE);
+        DetectUpdate(BOARD_CONTACT_PEER_MODULE );
         return;
     }
 }

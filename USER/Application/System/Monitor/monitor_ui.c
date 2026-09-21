@@ -14,6 +14,7 @@
 #include "lv_port_indev.h"
 #include "monitor_logo.h"
 #include "monitor_s1.h"
+#include <string.h>
 
 extern const lv_font_t monitor_font_cn;
 
@@ -36,6 +37,13 @@ static lv_obj_t *s_dev_screen  = NULL;
 static lv_obj_t *s_home_s1_img       = NULL;   /* S1 线稿（按状态染色） */
 static lv_obj_t *s_home_enable_label = NULL;   /* 使能/失能/auto */
 static lv_obj_t *s_home_menu_btn     = NULL;
+
+/* —— 信息栏日志 —— */
+#define LOG_TEXT_MAX 192U                    /* 日志文本缓冲（UTF-8 字节），满则丢最旧 */
+static lv_obj_t  *s_log_body  = NULL;        /* 可滚动正文容器 */
+static lv_obj_t  *s_log_label = NULL;        /* 多行日志标签（最新在底部） */
+static char       s_log_text[LOG_TEXT_MAX];
+static uint16_t   s_log_len = 0U;            /* 当前已用字节 */
 
 /* —— 监测页控件 —— */
 #define DEV_PAGE_SIZE 4                          /* 每页设备数（4 行恰好填满一屏） */
@@ -260,7 +268,27 @@ static void ui_build_home(void)
     lv_label_set_text(info_title, "信息");
     lv_obj_set_style_text_font(info_title, &monitor_font_cn, 0);
     lv_obj_set_style_text_color(info_title, lv_color_hex(MONITOR_TEXT_DIM), 0);
-    /* 正文区留空：后续接入日志 */
+
+    /* 正文区：可滚动日志标签，最新在底部（MonitorUi_AddLog 追加） */
+    s_log_body = lv_obj_create(info);
+    lv_obj_clear_flag(s_log_body, LV_OBJ_FLAG_SCROLLABLE);
+    lv_obj_set_style_bg_opa(s_log_body, LV_OPA_TRANSP, 0);
+    lv_obj_set_style_border_width(s_log_body, 0, 0);
+    lv_obj_set_style_pad_all(s_log_body, 0, 0);
+    lv_obj_set_width(s_log_body, LV_PCT(100));
+    lv_obj_set_flex_grow(s_log_body, 1);     /* 占满标题下方剩余高度 */
+    lv_obj_add_flag(s_log_body, LV_OBJ_FLAG_SCROLLABLE);
+    lv_obj_set_scroll_dir(s_log_body, LV_DIR_VER);
+    lv_obj_set_scrollbar_mode(s_log_body, LV_SCROLLBAR_MODE_OFF);
+
+    s_log_label = lv_label_create(s_log_body);
+    lv_label_set_long_mode(s_log_label, LV_LABEL_LONG_WRAP);
+    lv_obj_set_width(s_log_label, LV_PCT(100));
+    lv_obj_set_style_text_font(s_log_label, &monitor_font_cn, 0);
+    lv_obj_set_style_text_color(s_log_label, lv_color_hex(MONITOR_TEXT_COLOR), 0);
+    lv_label_set_text(s_log_label, "");
+    s_log_len = 0U;
+    s_log_text[0] = '\0';
 
     /* 底部选择栏（下方是功能选择区） */
     lv_obj_t *bar = lv_obj_create(s_home_screen);
@@ -438,4 +466,44 @@ void MonitorUiTick(void)
     ui_refresh_enable();
     ui_refresh_devices();
     s_cache_valid = 1U;
+}
+
+void MonitorUi_AddLog(const char *text)
+{
+    const char *nl;
+    size_t len, drop;
+
+    if (text == NULL || text[0] == '\0') return;
+    if (s_log_label == NULL) return;   /* 界面未构建 */
+
+    len = strlen(text);
+    if (len >= sizeof(s_log_text)) len = sizeof(s_log_text) - 1U;   /* 单条就截断 */
+
+    /* 追加 "text\n"；放不下时从最旧的一整行开始丢，直到能容纳 */
+    while ((size_t)s_log_len + len + 1U > sizeof(s_log_text))
+    {
+        nl = memchr(s_log_text, '\n', s_log_len);
+        if (nl == NULL)                          /* 没有可丢的整行：直接清空 */
+        {
+            s_log_len = 0U;
+            break;
+        }
+        drop = (size_t)(nl - s_log_text) + 1U;   /* 含 '\n' 的整行长度 */
+        if (drop >= s_log_len)
+        {
+            s_log_len = 0U;
+            break;
+        }
+        memmove(s_log_text, nl + 1, s_log_len - drop);
+        s_log_len -= (uint16_t)drop;
+    }
+
+    if (s_log_len > 0U) s_log_text[s_log_len++] = '\n';
+    memcpy(s_log_text + s_log_len, text, len);
+    s_log_len += (uint16_t)len;
+    s_log_text[s_log_len] = '\0';
+
+    lv_label_set_text(s_log_label, s_log_text);
+    if (s_log_body != NULL)
+        lv_obj_scroll_to_y(s_log_body, LV_COORD_MAX, LV_ANIM_OFF);   /* 最新在底部 */
 }

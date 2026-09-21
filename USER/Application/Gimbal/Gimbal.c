@@ -8,6 +8,7 @@
 #include "dji_motor.h"
 #include "dm_motor.h"
 #include "pid.h"
+#include "FS_16/fs_16.h"
 /*********************************************************************************************************
 *                                              内部函数声明
 *********************************************************************************************************/
@@ -24,10 +25,8 @@ bool gimbal_init_flag = false;
 *                                              内部变量
 *********************************************************************************************************/
 
-int rpm_2006 = 0;
-int rpm_6020 = 0;
+int rpm_6020 = 1000;
 
-PID motor_2006;
 PID motor_6020;
 
 void GimbalTask(void const *argument)
@@ -47,16 +46,11 @@ void GimbalTask(void const *argument)
 void gimbal_init(void)
 {
 /***************************初始化电机***************************/
-    {
-        DJIMotorRegister(MODULE_MOTOR_2006_TEST,CAN_BUS_2,DJI_M2006,1);
-        DetectRegister(MODULE_MOTOR_2006_TEST, 100);
-        PIDInit(&motor_2006, 5.0f, 0.1f, 0.0f, 10000.0f, -10000.0f);
-    }//2006电机
 
     {
         DJIMotorRegister(MODULE_MOTOR_6020_TEST,CAN_BUS_2,DJI_GM6020,2);
         DetectRegister(MODULE_MOTOR_6020_TEST, 100);
-        PIDInit(&motor_6020, 5.0f, 0.1f, 0.0f, 10000.0f, -10000.0f);
+        PIDInit(&motor_6020, 5.0f, 0.1f, 0.0f, 10000.0f, 10000.0f);
     }//6020电机
 
     {
@@ -70,10 +64,7 @@ void gimbal_init(void)
         };
         DMMotorRegister(MODULE_MOTOR_4310_TEST,CAN_BUS_2,DM_MIT,0x01,0x21,limit);
         DetectRegister(MODULE_MOTOR_4310_TEST, 100);
-
-    }
-
-
+    }//dm4310
 
     gimbal_init_flag = true;
 }
@@ -81,8 +72,15 @@ void gimbal_init(void)
 
 void gimbal_ctrl(void)
 {
-    dji_motor_output[MODULE_MOTOR_2006_TEST] =  PIDCalculate(&motor_2006, dji_motor_measure[MODULE_MOTOR_2006_TEST].speed_rpm, rpm_2006);
-    dji_motor_output[MODULE_MOTOR_6020_TEST] =  PIDCalculate(&motor_6020, dji_motor_measure[MODULE_MOTOR_6020_TEST].speed_rpm, rpm_6020);
+
+    if (remote_fs16.switch_right == REMOTE_SWITCH_DOWN) {
+        dji_motor_output[MODULE_MOTOR_6020_TEST] =  PIDCalculate(&motor_6020, dji_motor_measure[MODULE_MOTOR_6020_TEST].speed_rpm, rpm_6020);
+
+    }else {
+        dji_motor_output[MODULE_MOTOR_6020_TEST] =  0;
+    }
+
+
 
     dm_motor_output[MODULE_MOTOR_4310_TEST] = (DM_MotorOutput){
         .position = 13.0f,  // 目标位置，rad

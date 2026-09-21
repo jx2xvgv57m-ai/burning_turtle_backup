@@ -47,6 +47,12 @@ void Monitor_SetDeviceOnline(ModuleIndex index, uint8_t online);
 /** @brief 获取设备当前在线状态；越界返回 0（离线）。 */
 uint8_t Monitor_GetDeviceOnline(ModuleIndex index);
 
+/** @brief 写一条日志到桌面“信息栏”（printf 风格，可在任意任务调用）。
+ *  @note 消息先进环形缓冲，由 monitor 任务统一刷到 UI（LVGL 上下文安全）。
+ *        超长自动截断；缓冲满时丢弃最旧消息。
+ */
+void Monitor_Log(const char *fmt, ...);
+
 #ifdef __cplusplus
 }
 #endif

@@ -2,6 +2,9 @@
 #pragma once
 #include <stdint.h>
 
+#include "board_contact.h"
+#include "Launcher.h"
+
 typedef enum
 {
     BOARD_CHASSIS_COMMAND = 0x079,           /**< 上板发送vx、vy。 */
@@ -13,44 +16,22 @@ typedef enum
 
 typedef struct
 {
-    float vx; /**< 前进速度，m/s。 */
-    float vy; /**< 横移速度，m/s。 */
-} BoardChassisCommand;
+    launcher_chassis_send_t launcher_chassis_send;
+} Chassis_info_pack1_t;
 
-typedef struct
-{
-    float wz;      /**< 旋转速度，rad/s。 */
-    uint32_t mode; /**< 控制模式。 */
-} BoardChassisRotation;
+extern Chassis_info_pack1_t Chassis_info_pack1;
 
-typedef struct
-{
-    float vx; /**< 实际前进速度，m/s。 */
-    float vy; /**< 实际横移速度，m/s。 */
-} BoardChassisFeedback;
+typedef struct {
+    launcher_gimbal_send_t launcher_gimbal_send;
+} Gimbal_info_pack1_t;
+ extern Gimbal_info_pack1_t Gimbal_info_pack1;
 
-typedef struct
-{
-    float wz;       /**< 实际旋转速度，rad/s。 */
-    uint32_t state; /**< 运行状态。 */
-} BoardChassisRotationFeedback;
-
-typedef struct
-{
-    uint16_t chassis_power_limit;
-    uint16_t buffer_energy;
-    uint16_t shooter_barrel_heat_limit;
-    uint16_t shooter_17mm_barrel_heat;
-    float vx;
-    float vy;
-} BoardRefereeData;
 
 /* 检查实际sizeof，包含对齐填充。新增类型时一起添加断言。 */
-_Static_assert(sizeof(BoardChassisCommand) <= 8, "BoardChassisCommand exceeds one CAN frame");
-_Static_assert(sizeof(BoardChassisRotation) <= 8, "BoardChassisRotation exceeds one CAN frame");
-_Static_assert(sizeof(BoardChassisFeedback) <= 8, "BoardChassisFeedback exceeds one CAN frame");
-_Static_assert(sizeof(BoardChassisRotationFeedback) <= 8, "BoardChassisRotationFeedback exceeds one CAN frame");
-//_Static_assert(sizeof(BoardRefereeData) <= 8, "BoardRefereeData exceeds one CAN frame");
+// _Static_assert(sizeof(BoardChassisCommand) <= 8, "BoardChassisCommand exceeds one CAN frame");
+// _Static_assert(sizeof(BoardChassisRotation) <= 8, "BoardChassisRotation exceeds one CAN frame");
+// _Static_assert(sizeof(BoardChassisFeedback) <= 8, "BoardChassisFeedback exceeds one CAN frame");
+// _Static_assert(sizeof(BoardChassisRotationFeedback) <= 8, "BoardChassisRotationFeedback exceeds one CAN frame");
 
 
 

@@ -2,6 +2,7 @@
   <dictionary name="project">
     <words>
       <w>baudrate</w>
+      <w>chassisinfo</w>
       <w>fdca</w>
       <w>fdcan</w>
       <w>refree</w>
