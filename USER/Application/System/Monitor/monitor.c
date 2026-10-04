@@ -48,6 +48,7 @@ const Module_DeviceMeta module_device_meta[MODULE_COUNT] =
 #endif
 #ifdef CHASSIS_BOARD
     [MODULE_BOARD_GIMBAL]    = { MODULE_BOARD_GIMBAL,    0U, "上板"     },
+    [MODULE_MOTOR_4340_TEST]   = { MODULE_MOTOR_4340_TEST,   0U, "DM4340"     },
 #endif
 };
 

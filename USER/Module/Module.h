@@ -10,6 +10,7 @@ typedef enum Module_list
     MODULE_MOTOR_4310_TEST,
     MODULE_MOTOR_3508_TEST,
     MODULE_MOTOR_2006_TEST,
+    MODULE_MOTOR_4340_TEST,
     MODULE_REMOTE_MAIN,
     MODULE_BOARD_CHASSIS, /**< 下板看门狗：上板检测下板是否在线。 */
     MODULE_BOARD_GIMBAL,  /**< 上板看门狗：下板检测上板是否在线。 */

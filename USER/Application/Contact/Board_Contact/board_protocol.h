@@ -28,8 +28,9 @@ typedef struct {
 
 
 /* 检查实际sizeof，包含对齐填充。新增类型时一起添加断言。 */
-// _Static_assert(sizeof(BoardChassisCommand) <= 8, "BoardChassisCommand exceeds one CAN frame");
-// _Static_assert(sizeof(BoardChassisRotation) <= 8, "BoardChassisRotation exceeds one CAN frame");
+ _Static_assert(sizeof(Gimbal_info_pack1_t) <= 8, "Gimbal_info_pack1_t exceeds one CAN frame");
+ _Static_assert(sizeof(Chassis_info_pack1_t) <= 8, "Chassis_info_pack1_t exceeds one CAN frame");
+
 // _Static_assert(sizeof(BoardChassisFeedback) <= 8, "BoardChassisFeedback exceeds one CAN frame");
 // _Static_assert(sizeof(BoardChassisRotationFeedback) <= 8, "BoardChassisRotationFeedback exceeds one CAN frame");
 
