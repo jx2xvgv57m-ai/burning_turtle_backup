@@ -61,7 +61,7 @@ void gimbal_init(void)
     }//3508电机
 
     {
-        DM_MotorLimit limit = {
+        DM_MotorLimit limit_4310 = {
             .pos_min  = -12.5f,
             .pos_max  =  12.5f,
             .vel_min  = -30.0f,
@@ -69,7 +69,7 @@ void gimbal_init(void)
             .torq_min = -10.0f,
             .torq_max =  10.0f
         };
-        DMMotorRegister(MODULE_MOTOR_4310_TEST,CAN_BUS_2,DM_MIT,0x01,0x21,limit);
+        DMMotorRegister(MODULE_MOTOR_4310_TEST,CAN_BUS_2,DM_MIT,0x01,0x21,limit_4310);
         DetectRegister(MODULE_MOTOR_4310_TEST, 100);
     }//dm4310
 
@@ -115,10 +115,10 @@ void gimbal_ctrl(void)
 
     dm_motor_output[MODULE_MOTOR_4340_TEST] = (DM_MotorOutput){
         .position = target_position,  // 目标位置，rad
-        .velocity = 6.0f,  // 目标速度，rad/s
+        .velocity = 6.0f,   // 目标速度，rad/s
         .kp       = 60.0f,  // 位置刚度，范围 0～500
-        .kd       = 2.1f,  // 速度阻尼，范围 0～5
-        .torque   = 0.0f   // 前馈转矩，N·m
+        .kd       = 2.1f,   // 速度阻尼，范围 0～5
+        .torque   = 0.0f    // 前馈转矩，N·m
          };
 
 }
