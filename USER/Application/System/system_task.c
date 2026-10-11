@@ -105,11 +105,13 @@ void system_init(void) {
     while (!gimbal_init_flag || !BoardContact_init_flag || !launcher_init_flag)
 #endif
 #ifdef CHASSIS_BOARD
+        RefereeRegister(MODULE_REFREE, UART_PORT_1, 115200);
         while (!chassis_init_flag || !BoardContact_init_flag || !launcher_init_flag)
 #endif
         {
             osDelay(5);
         }
+    RefereeInit();
     DJIMotorInit();
     DMMotorInit();
     BoardContactInit(100);
