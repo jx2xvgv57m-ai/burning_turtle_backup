@@ -5,7 +5,9 @@
 #include <stdint.h>
 #include "bsp_uart.h"
 #include "remote_common.h"
-#include "remote_config.h"
+
+#define REMOTE_CONTROLLER_FS16
+//#define REMOTE_CONTROLLER_DJI_DR16
 
 #if defined(REMOTE_CONTROLLER_DJI_DR16) == defined(REMOTE_CONTROLLER_FS16)
 #error "Select exactly one remote controller in CMake: FS16 or DJI_DR16"

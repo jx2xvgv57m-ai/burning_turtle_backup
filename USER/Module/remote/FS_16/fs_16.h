@@ -4,7 +4,7 @@
 #include <stdbool.h>
 #include <stdint.h>
 #include "../remote_common.h"
-#include "../remote_config.h"
+#include "remote_type.h"
 
 #define REMOTE_FS16_FRAME_LENGTH 25U
 

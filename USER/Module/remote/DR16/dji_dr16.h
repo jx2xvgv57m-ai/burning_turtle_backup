@@ -4,7 +4,6 @@
 #include <stdbool.h>
 #include <stdint.h>
 #include "../remote_common.h"
-#include "../remote_config.h"
 
 #define REMOTE_DJI_DR16_FRAME_LENGTH 18U
 #define REMOTE_DJI_DR16_CHANNEL_CENTER 1024
