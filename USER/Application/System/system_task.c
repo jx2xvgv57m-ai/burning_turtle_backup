@@ -39,7 +39,7 @@ void SystemTask(void const *argument) {
     //等待控制任务完成初始化
     system_init();
 
-    RemoteInit(MODULE_REMOTE_MAIN, UART_PORT_5, 100000);
+
 
     for (;;) {
         DJIMotorTransmit();  // dji所有电机计算完后，每周期调用一次
