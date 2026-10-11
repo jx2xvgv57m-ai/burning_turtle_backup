@@ -1,0 +1,52 @@
+{
+    "version": 3,
+    "configurePresets": [
+        {
+            "name": "board-debug",
+            "hidden": true,
+            "generator": "Ninja",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Debug",
+                "CMAKE_EXPORT_COMPILE_COMMANDS": "ON"
+            }
+        },
+        {
+            "name": "Chassis-Debug",
+            "inherits": "board-debug",
+            "binaryDir": "${sourceDir}/cmake-build-chassis-debug",
+            "cacheVariables": {
+                "BOARD_TYPE": "CHASSIS"
+            }
+        },
+        {
+            "name": "Gimbal-Debug",
+            "inherits": "board-debug",
+            "binaryDir": "${sourceDir}/cmake-build-gimbal-debug",
+            "cacheVariables": {
+                "BOARD_TYPE": "GIMBAL"
+            }
+        },
+        {
+            "name": "Single-Debug",
+            "inherits": "board-debug",
+            "binaryDir": "${sourceDir}/cmake-build-single-debug",
+            "cacheVariables": {
+                "BOARD_TYPE": "SINGLE"
+            }
+        }
+    ],
+    "buildPresets": [
+        {
+            "name": "Chassis-Debug",
+            "configurePreset": "Chassis-Debug"
+        },
+        {
+            "name": "Gimbal-Debug",
+            "configurePreset": "Gimbal-Debug"
+        },
+        {
+            "name": "Single-Debug",
+            "configurePreset": "Single-Debug"
+        }
+    ]
+}

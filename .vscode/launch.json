@@ -4,7 +4,7 @@
     {
       "name": "STM32: 调试 (ST-Link)",
       "cwd": "${workspaceFolder}",
-      "executable": "${workspaceFolder}/cmake-build-debug/burning_turtle.elf",
+      "executable": "${command:cmake.buildDirectory}/burning_turtle.elf",
       "request": "launch",
       "type": "cortex-debug",
       "servertype": "openocd",
@@ -26,7 +26,7 @@
     {
       "name": "STM32: 调试 (CMSIS-DAP)",
       "cwd": "${workspaceFolder}",
-      "executable": "${workspaceFolder}/cmake-build-debug/burning_turtle.elf",
+      "executable": "${command:cmake.buildDirectory}/burning_turtle.elf",
       "request": "launch",
       "type": "cortex-debug",
       "servertype": "openocd",
