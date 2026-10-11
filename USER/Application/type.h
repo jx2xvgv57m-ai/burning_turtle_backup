@@ -4,7 +4,7 @@
 
 #ifndef BURNING_TURTLE_TYPE_H
 #define BURNING_TURTLE_TYPE_H
-#include <stdint.h>
+
 
 typedef enum {
     GIMBAL_RELAX,

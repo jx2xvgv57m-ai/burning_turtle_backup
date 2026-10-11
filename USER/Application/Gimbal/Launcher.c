@@ -4,7 +4,6 @@
 *                                              包含头文件
 *********************************************************************************************************/
 #include "Launcher.h"
-
 #include "board_protocol.h"
 #include "cmsis_os.h"
 #include "detect.h"

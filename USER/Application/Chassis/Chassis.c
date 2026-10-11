@@ -1,7 +1,3 @@
-//
-// Created by 51791 on 2026/9/20.
-//
-
 #include "Chassis.h"
 
 #include <stdbool.h>

@@ -80,7 +80,7 @@ include_directories(Core/Inc
         Middlewares/ST/STM32_USB_Device_Library/Class/CDC/Inc
         Drivers/CMSIS/Device/ST/STM32H7xx/Include
         Drivers/CMSIS/Include
-        USER
+        USER/Module/remote/FS_16
 )
 
 include_directories(USER/BSP/Spi USER/BSP/Adc USER/Module/LCD USER/Application/System/Monitor USER/LVGL USER/LVGL/lvgl)
