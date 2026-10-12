@@ -22,12 +22,16 @@ void BoardContact_Send(void);
 bool BoardContact_init_flag = false;
 Chassis_info_pack1_t Chassis_info_pack1;
 Gimbal_info_pack1_t Gimbal_info_pack1;
-BoardContactPacket board_contact_packet;
-BoardContactPacket board_contact_packet1;
-BoardContactPacket board_contact_packet2;
 Gimbal_DETECT_info_t Gimbal_DETECT_info;
 /*********************************************************************************************************
 *                                              内部变量
+*********************************************************************************************************/
+BoardContactPacket board_contact_packet;
+BoardContactPacket board_contact_packet1;
+BoardContactPacket board_contact_packet2;
+
+/*********************************************************************************************************
+*                                              函数实现
 *********************************************************************************************************/
 void BoardContactTask(void const *argument) {
     (void)argument;
@@ -39,13 +43,16 @@ void BoardContactTask(void const *argument) {
     }
 }
 bool BoardContact_init() {
+    /*****************************************
+     * @brief 云台通信协议包
+     *****************************************/
     board_contact_packet1 = (BoardContactPacket){
         .bus = CAN_BUS_3,
         .id = GIMBAL_DETEDCT_ID,
         .sender = SENDER_GIMBAL,
         .data =  &Gimbal_DETECT_info,
         .length = sizeof(Gimbal_DETECT_info)
-      };
+      };//云台检测信息包
     BoardContactRegister(&board_contact_packet1);
    
 
