@@ -86,7 +86,7 @@ void gimbal_init(void)
         DMMotorRegister(MODULE_MOTOR_4340_TEST,CAN_BUS_2,DM_MIT,0x02,0x22,limit_4340);
         DetectRegister(MODULE_MOTOR_4340_TEST, 100);
     }//dm4340
-
+ //TODO: 2024/6/10 因为现在只用单板调试，所以实验用腿先挂在云台上
     gimbal_init_flag = true;
 }
 
@@ -114,11 +114,11 @@ void gimbal_ctrl(void)
 
 
     dm_motor_output[MODULE_MOTOR_4340_TEST] = (DM_MotorOutput){
-        .position = target_position,  // 目标位置，rad
-        .velocity = 6.0f,   // 目标速度，rad/s
-        .kp       = 60.0f,  // 位置刚度，范围 0～500
-        .kd       = 2.1f,   // 速度阻尼，范围 0～5
-        .torque   = 0.0f    // 前馈转矩，N·m
+        .position = target_position,    // 目标位置，rad
+        .velocity = 6.0f,               // 目标速度，rad/s
+        .kp       = 60.0f,              // 位置刚度，范围 0～500
+        .kd       = 2.1f,               // 速度阻尼，范围 0～5
+        .torque   = 0.0f                // 前馈转矩，N·m
          };
 
 }
