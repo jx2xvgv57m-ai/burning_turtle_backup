@@ -15,7 +15,6 @@
 #include "lcd_joystick.h"
 #include "cmsis_os.h"
 #include "detect.h"
-#include "FS_16/fs_16.h"
 #include <stdarg.h>
 #include <stdio.h>
 #include <string.h>
@@ -42,6 +41,7 @@ const Module_DeviceMeta module_device_meta[MODULE_COUNT] =
     [MODULE_MOTOR_4310_TEST] = { MODULE_MOTOR_4310_TEST, 0U, "电机4310" },
     [MODULE_MOTOR_3508_TEST] = { MODULE_MOTOR_3508_TEST, 0U, "电机3508" },
     [MODULE_MOTOR_2006_TEST] = { MODULE_MOTOR_2006_TEST, 0U, "电机2006" },
+    [MODULE_MOTOR_4340_TEST] = { MODULE_MOTOR_4340_TEST, 0U, "leg_4340" },
     [MODULE_REMOTE_MAIN]     = { MODULE_REMOTE_MAIN,     0U, "遥控器"   },
 #ifdef GIMBAL_BOARD
     [MODULE_BOARD_CHASSIS]   = { MODULE_BOARD_CHASSIS,   0U, "下板"     },
@@ -89,8 +89,6 @@ void MonitorTask(void const *argument)
         }
 
         osDelay(MONITOR_TASK_PERIOD_MS);
-        //todo:delete here
-        s_enable_state = remote_fs16.switch_extra_right;
 
     }
 }
