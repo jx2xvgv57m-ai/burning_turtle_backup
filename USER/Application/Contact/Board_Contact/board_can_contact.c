@@ -12,8 +12,8 @@
 /*********************************************************************************************************
 *                                              内部函数声明
 *********************************************************************************************************/
-void BoardContact_init(void);
-void BoardContact_ctrl(void);
+bool BoardContact_init(void);
+void BoardContact_Send(void);
 
 
 /*********************************************************************************************************
@@ -25,45 +25,37 @@ Gimbal_info_pack1_t Gimbal_info_pack1;
 BoardContactPacket board_contact_packet;
 BoardContactPacket board_contact_packet1;
 BoardContactPacket board_contact_packet2;
-
+Gimbal_DETECT_info_t Gimbal_DETECT_info;
 /*********************************************************************************************************
 *                                              内部变量
 *********************************************************************************************************/
 void BoardContactTask(void const *argument) {
     (void)argument;
-    BoardContact_init();
+    BoardContact_init_flag = BoardContact_init();
     for (;;) {
         // 这里可以添加板间通信的处理逻辑
-        BoardContactTransmit(&board_contact_packet);
-        BoardContactTransmit(&board_contact_packet1);
-        BoardContactTransmit(&board_contact_packet2);
+        BoardContact_Send();
         osDelay(10); // 延迟以避免占用过多CPU资源
     }
 }
-
-void BoardContact_init() {
-
-
-
+bool BoardContact_init() {
     board_contact_packet1 = (BoardContactPacket){
         .bus = CAN_BUS_3,
-        .id = 0x101,
-        .sender = SENDER_CHASSIS,
-        .data =  &Chassis_info_pack1,
-        .length = sizeof(Chassis_info_pack1)
-      };
-
-    board_contact_packet2 = (BoardContactPacket){
-        .bus = CAN_BUS_3,
-        .id = 0x102,
+        .id = GIMBAL_DETEDCT_ID,
         .sender = SENDER_GIMBAL,
-        .data =  &Gimbal_info_pack1,
-        .length = sizeof(Gimbal_info_pack1)
+        .data =  &Gimbal_DETECT_info,
+        .length = sizeof(Gimbal_DETECT_info)
       };
-
-
-    BoardContactRegister(&board_contact_packet);
     BoardContactRegister(&board_contact_packet1);
-    BoardContactRegister(&board_contact_packet2);
-    BoardContact_init_flag = true;
+   
+
+
+    return true;
+}
+
+void BoardContact_Send() {
+    // 发送板间通信数据
+
+    BoardContactTransmit(&board_contact_packet1);
+
 }
