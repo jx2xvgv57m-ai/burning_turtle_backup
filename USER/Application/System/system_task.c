@@ -66,9 +66,9 @@ void RTOS_Register(void) {
     osThreadDef(ledTask, LEDTask, osPriorityLow, 0, 128);
     osThreadCreate(osThread(ledTask), NULL);
 
-    //发射机构任务创建
-    osThreadDef(launcherTask, LauncherTask, osPriorityBelowNormal, 0, 256);
-    osThreadCreate(osThread(launcherTask), NULL);
+     //监测器任务创建
+    osThreadDef(monitorTask, MonitorTask, osPriorityBelowNormal, 0, 2048);
+    monitorTaskHandle = osThreadCreate(osThread(monitorTask), NULL);
 
     //云台板任务创建
 #ifdef GIMBAL_BOARD
@@ -76,15 +76,13 @@ void RTOS_Register(void) {
     osThreadDef(gimbalTask, GimbalTask, osPriorityHigh, 0, 512);
     GimbalTaskHandle = osThreadCreate(osThread(gimbalTask), NULL);
 
-    //监测器任务创建
-    osThreadDef(monitorTask, MonitorTask, osPriorityBelowNormal, 0, 2048);
-    monitorTaskHandle = osThreadCreate(osThread(monitorTask), NULL);
-
     //遥控任务创建
     osThreadDef(remoteTask, RemoteTask, osPriorityBelowNormal, 0, 256);
     osThreadCreate(osThread(remoteTask), NULL);
 
-
+   //发射机构任务创建
+    osThreadDef(launcherTask, LauncherTask, osPriorityBelowNormal, 0, 256);
+    osThreadCreate(osThread(launcherTask), NULL);
 #endif
 
 
