@@ -11,7 +11,6 @@ typedef enum Module_list
     MODULE_MOTOR_3508_TEST,
     MODULE_MOTOR_2006_TEST,
     MODULE_MOTOR_4340_TEST,
-    MODULE_REMOTE_MAIN,     //遥控器FS/DJI
 #ifdef GIMBAL_BOARD
     MODULE_BOARD_CHASSIS, /**< 下板看门狗：上板检测下板是否在线。 */
     MODULE_TIGGER_MOTOR_2006,
@@ -20,6 +19,7 @@ typedef enum Module_list
     MODULE_GIMBAL_DOWN_PITCH,
     MODULE_GIMBAL_UP_PITCH,
     MODULE_GIMBAL_YAW,
+    MODULE_REMOTE_MAIN,     //遥控器FS/DJI
 #endif
 
 #ifdef CHASSIS_BOARD
@@ -27,10 +27,8 @@ typedef enum Module_list
     MODULE_CHASSIS_MOTOR_3508_LF,
     MODULE_CHASSIS_MOTOR_3508_RB,
     MODULE_CHASSIS_MOTOR_3508_LB,
-
     MODULE_REFREE,
     MODULE_CAP,
-
     MODULE_BOARD_GIMBAL,  /**< 上板看门狗：下板检测上板是否在线。 */
 #endif
 
