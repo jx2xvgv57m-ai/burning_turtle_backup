@@ -1,14 +1,21 @@
-
+/**
+ * @file Chassis.h
+ * @brief 底盘控制头文件
+ * @note 所有机械信息统一度量衡，使用国际单位制，底盘转速单位默认rpm/s，云台则为rad/s
+ */
 #ifndef BURNING_TURTLE_CHASSIS_H
 #define BURNING_TURTLE_CHASSIS_H
 /*********************************************************************************************************
 *                                              包含头文件
 *********************************************************************************************************/
 #include <stdbool.h>
+#include "type.h"
+
 /*********************************************************************************************************
 *                                              外部变量
 *********************************************************************************************************/
 extern bool chassis_init_flag ;
+extern robot_ctrl_t robot_ctrl;
 /*********************************************************************************************************
 *                                              外部函数声明
 *********************************************************************************************************/
@@ -18,7 +25,7 @@ void ChassisTask(void const *argument);
 *                                              底盘参数设置
 *********************************************************************************************************/
 /* 底盘运行时间设置*/
-#define CHASSIS_CONTROL_TIME_MS 2
+#define CHASSIS_CONTROL_TIME_MS 1
 
 /*底盘3508参数设置*/
 #define CHASSIS_3508_KP 5.0f
@@ -42,11 +49,23 @@ void ChassisTask(void const *argument);
 /*旋转速度设置*/
 #define CHASSIS_SWING_SPEED -15.0f
 
-
-
-
-
-
+/*底盘机械信息*/
+#define M3508_MAX_RPM       8000        //3508电机最大转速
+#define Wheel_axlespacing   0.32f       //轮间距_H
+#define Wheel_spacing       0.25f       //轮间距_W
+#define PERIMETER           0.47414f    //轮子周长
+#define M3508_DECELE_RATIO (1.0f/19.2f) //3508减速比 (1：19.2) 
+#define PERIMETER           0.47414f    //轮子周长(m)
+#define GIMBAL_OFFSET       0.0f        //云台偏移量
+#define rotate_ratio_f ((Wheel_axlespacing + Wheel_spacing) / 2.0f - GIMBAL_OFFSET) //底盘旋转时前轮的旋转系数
+#define rotate_ratio_b ((Wheel_axlespacing + Wheel_spacing) / 2.0f + GIMBAL_OFFSET) //底盘旋转时后轮的旋转系数
+#define wheel_rpm_ratio (60.0f / (PERIMETER * M3508_DECELE_RATIO))                  //轮子转速与底盘速度的换算系数
+/*电机id设置*/
+#define MODULE_CHASSIS_MOTOR_3508_RF_ID    1
+#define MODULE_CHASSIS_MOTOR_3508_LF_ID    2
+#define MODULE_CHASSIS_MOTOR_3508_RB_ID    3
+#define MODULE_CHASSIS_MOTOR_3508_LB_ID    4
+    
 
 
 #endif //BURNING_TURTLE_CHASSIS_H
