@@ -30,6 +30,10 @@ int rpm_6020 = 1000;
 PID motor_6020;
 PID motor_3508;
 
+
+/*********************************************************************************************************
+*                                              函数实现
+*********************************************************************************************************/
 void GimbalTask(void const *argument)
 {
     (void)argument;
@@ -39,7 +43,7 @@ void GimbalTask(void const *argument)
     for (;;)
     {
         gimbal_ctrl();
-        osDelay(1);
+        osDelay(GIMIBAL_CONTROL_TIME_MS);
     }
 }
 
