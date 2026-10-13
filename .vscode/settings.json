@@ -26,8 +26,32 @@
   },
   "C_Cpp.default.configurationProvider": "ms-vscode.cmake-tools",
   "C_Cpp.intelliSenseEngine": "default",
+  "C_Cpp.errorSquiggles": "enabled",
+  "stm32cube-ide-clangd.enable": false,
   "editor.inlayHints.enabled": "on",
   "editor.parameterHints.enabled": true,
   "C_Cpp.inlayHints.parameterNames.enabled": true,
-  "C_Cpp.inlayHints.parameterNames.suppressWhenArgumentContainsName": false
+  "C_Cpp.inlayHints.parameterNames.suppressWhenArgumentContainsName": false,
+  "todo-tree.general.tags": ["TODO", "FIXME", "BUG", "HACK"],
+  "todo-tree.regex.regexCaseSensitive": false,
+  "todo-tree.regex.regex": "(//|#|<!--|;|/\\*|^[ \\t]*\\*|^)\\s*@?($TAGS)\\b",
+  "todo-tree.tree.scanMode": "workspace",
+  "todo-tree.ripgrep.ripgrep": "C:/Users/51791/AppData/Local/Programs/Microsoft VS Code/2a59476c9b/resources/app/node_modules.asar.unpacked/@vscode/ripgrep-universal/bin/win32-x64/rg.exe",
+  "todo-tree.tree.showCurrentScanMode": true,
+  "todo-tree.highlights.enabled": true,
+  "todo-tree.filtering.includedWorkspaces": [],
+  "todo-tree.filtering.excludedWorkspaces": [],
+  "todo-tree.filtering.includeGlobs": [],
+  "todo-tree.filtering.excludeGlobs": [
+    "**/.git/**",
+    "**/build/**",
+    "**/cmake-build-*/**",
+    "**/Drivers/**",
+    "**/Middlewares/**",
+    "**/USER/LVGL/**",
+    "**/node_modules/**",
+    "**/.npm-cache/**",
+    "**/.npmcache/**"
+  ],
+  "todo-tree.filtering.useBuiltInExcludes": "none"
 }
