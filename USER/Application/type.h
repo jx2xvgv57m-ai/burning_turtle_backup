@@ -14,11 +14,11 @@ typedef enum {
 } gimbal_e;
 
 typedef enum {
-    CHASSIS_RELAX,
-    CHASSIS_INIT,
-    CHASSIS_ACTIVE,
-    CHASSIS_AUTO,
-} chassis_mode_e;
+    CHASSIS_MODE_RELAX = 0,      //底盘失能模式
+    CHASSIS_MODE_FOLLOW_GIMBAL,   //底盘跟随云台模式
+    CHASSIS_MODE_SWING,           //底盘旋转模式
+    CHASSIS_MODE_CHASSIS_ONLY,      //底盘独立模式(只用于调试模式)
+} ChassisMode_e;
 
 /* 发射主状态机 */
 typedef enum {
@@ -32,8 +32,9 @@ typedef enum {
 typedef struct {
     //模式
     gimbal_e gimbal_mode;
-    chassis_mode_e chassis_mode;
-
+    ChassisMode_e chassis_mode;
+    Shoot_State_e shoot_state;
+    
     //运动
     float vx;
     float vy;
@@ -45,10 +46,18 @@ typedef struct {
     float gimbal_yaw_set;
 
     //发射
-    Shoot_State_e shoot_state;
+    
 
  } robot_ctrl_t;
 
+
+ typedef struct {
+    float relative_gyro_yaw_get;    //yaw相对角度
+    float relative_gyro_pitch_get;  //pitch相对角度
+
+    
+
+ }robot_info_t;
 
 
 
