@@ -28,6 +28,7 @@ typedef enum Module_list
     MODULE_REFREE,
     MODULE_CAP,
     MODULE_BOARD_GIMBAL,  /**< 上板看门狗：下板检测上板是否在线。 */
+    MODULE_IMU_MAIN,      /**< DM-MC02 板载 BMI088。 */
     MODULE_COUNT /**< 列表长度，自动决定模块数组容量，不是有效设备。 */
 } ModuleIndex;
 
