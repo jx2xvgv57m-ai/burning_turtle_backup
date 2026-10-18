@@ -57,11 +57,19 @@ bool LauncherInit(void) {
 }
 
 void Launcher_ctrl(void) {
-    dji_motor_output[MODULE_MOTOR_2006_TEST]  = PIDCalculate(&motor_2006,dji_motor_measure[MODULE_MOTOR_2006_TEST].speed_rpm,rpm_2006);
+
     if (remote_fs16.switch_right == REMOTE_SWITCH_DOWN) {
-        rpm_2006 = remote_fs16.channel[0] * 20;
-    } else  {
-        rpm_2006 = 0;
+        dji_motor_output[MODULE_MOTOR_2006_TEST]  = PIDCalculate(&motor_2006,dji_motor_measure[MODULE_MOTOR_2006_TEST].speed_rpm,rpm_2006);
+        if (remote_fs16.channel[0] < 30 && remote_fs16.channel[0] > -30){
+            rpm_2006 = 0;
+        }else{
+            rpm_2006 = remote_fs16.channel[0] * 20;
+        }
+
+       
+    } else { 
+        dji_motor_output[MODULE_MOTOR_2006_TEST]  = 0;
+
     }
 
 }
