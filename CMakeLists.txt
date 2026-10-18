@@ -115,6 +115,7 @@ add_link_options(-mcpu=cortex-m7 -mthumb -mthumb-interwork)
 add_link_options(-T ${LINKER_SCRIPT})
 
 add_executable(${PROJECT_NAME}.elf ${SOURCES} ${LINKER_SCRIPT})
+set_property(TARGET ${PROJECT_NAME}.elf APPEND PROPERTY LINK_DEPENDS "${LINKER_SCRIPT}")
 target_link_libraries(${PROJECT_NAME}.elf PRIVATE m)
 
 # 板型由 CLion 的 CMake Profile / Preset 选择。
