@@ -60,3 +60,9 @@ tests
 /tools/
 /gui_xml/
 /.npm-cache/
+.rev
+.dsh-acl-recovery
+/.vscode/
+burning_turtle-clion.code-workspace
+STM32H723VGTX_FLASH.ld
+STM32H723VGTX_RAM.ld
