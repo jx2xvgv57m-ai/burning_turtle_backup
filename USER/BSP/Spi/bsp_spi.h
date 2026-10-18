@@ -40,6 +40,12 @@ typedef enum
 SPI_Status SPITransmit(SPI_Bus bus, const uint8_t data[], uint16_t length,
                        uint32_t timeout_ms);
 
+/** @brief 8 位全双工阻塞交换；发送/接收缓冲必须有效且不得重叠。
+ *  片选及完整事务的串行访问由调用方维护，禁止从中断调用。
+ */
+SPI_Status SPITransmitReceive(SPI_Bus bus, const uint8_t tx_data[], uint8_t rx_data[],
+                              uint16_t length, uint32_t timeout_ms);
+
 #ifdef __cplusplus
 }
 #endif
