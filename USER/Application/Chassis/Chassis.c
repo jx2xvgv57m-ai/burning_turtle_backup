@@ -1,4 +1,5 @@
 #include "Chassis.h"
+#include <math.h>
 #include <stdbool.h>
 #include "cmsis_os.h"
 #include "detect.h"
@@ -6,6 +7,7 @@
 #include "dji_motor.h"
 #include "pid.h"
 #include "system_task.h"
+#include "Algo.h"
 /*********************************************************************************************************
 *                                              内部函数声明
 *********************************************************************************************************/
@@ -123,8 +125,8 @@ static void chassis_follow_gimbal_handle(void) {
 
    /*@param 等比缩放轮速，防止转速太快超限制*/
     for (uint8_t i = 0; i < 4; i++) {
-        if (abs(motor_rpm[i]) > max) {
-            max = abs(motor_rpm[i]);
+        if (fabsf(motor_rpm[i]) > max) {
+            max = fabsf(motor_rpm[i]);
         }
     }
     //等比调低
