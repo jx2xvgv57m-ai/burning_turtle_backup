@@ -29,6 +29,9 @@ typedef enum {
 }Shoot_State_e;
 
 
+/** 
+ * @brief 机器人控制结构体,所有控制指令都通过该结构体传递
+ */
 typedef struct {
     //模式
     gimbal_e gimbal_mode;
@@ -44,19 +47,18 @@ typedef struct {
     float gimbal_up_pitch_set;
     float gimbal_down_pitch_set;
     float gimbal_yaw_set;
-
-    //发射
     
-
  } robot_ctrl_t;
 
-
+/**
+ * @brief 机器人信息结构体,所有机器人信息都通过该结构体传递
+ */
  typedef struct {
     float relative_gyro_yaw_get;    //yaw相对角度
     float relative_gyro_pitch_get;  //pitch相对角度
 
-    
-
+    float absolute_gyro_yaw_get;    //yaw绝对角度
+    float absolute_gyro_pitch_get;  //pitch绝对角度
  }robot_info_t;
 
 
