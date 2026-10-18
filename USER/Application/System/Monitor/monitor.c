@@ -43,6 +43,7 @@ const Module_DeviceMeta module_device_meta[MODULE_COUNT] =
     [MODULE_MOTOR_2006_TEST] = { MODULE_MOTOR_2006_TEST, 0U, "电机2006" },
     [MODULE_MOTOR_4340_TEST] = { MODULE_MOTOR_4340_TEST, 0U, "leg_4340" },
     [MODULE_REMOTE_MAIN]     = { MODULE_REMOTE_MAIN,     0U, "遥控器"   },
+    [MODULE_IMU_MAIN]        = { MODULE_IMU_MAIN,        0U, "IMU"      },
 #ifdef GIMBAL_BOARD
     [MODULE_BOARD_CHASSIS]   = { MODULE_BOARD_CHASSIS,   0U, "下板"     },
 #endif

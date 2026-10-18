@@ -17,6 +17,8 @@
 #include "Referee.h"
 #include "Remote.h"
 #include "remote_type.h"
+#include "imu_task.h"
+#include "imu.h"
 /*********************************************************************************************************
 *                                              外部变量
 *********************************************************************************************************/
@@ -53,6 +55,10 @@ void SystemTask(void const *argument) {
 
 
 void RTOS_Register(void) {
+
+    // 创建IMU任务，如有外置陀螺仪可关闭
+    osThreadDef(imuTask, IMUTask, osPriorityAboveNormal, 0, 512);
+    osThreadCreate(osThread(imuTask), NULL);
 
     // 创建系统任务
     osThreadDef(systemTask, SystemTask, osPriorityRealtime, 0, 256);
@@ -113,7 +119,7 @@ void system_init(void) {
     DJIMotorInit();
     DMMotorInit();
     BoardContactInit(100);
-
+    IMUCalibrate();
     robot_ctrl.gimbal_mode = GIMBAL_RELAX;
     robot_ctrl.chassis_mode = CHASSIS_MODE_RELAX;
     robot_ctrl.vx = 0.0f;
