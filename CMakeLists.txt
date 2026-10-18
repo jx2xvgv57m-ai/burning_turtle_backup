@@ -67,6 +67,7 @@ include_directories(Core/Inc
         USER/BSP/Uart
         USER/Module/Detect
         USER/Module/Refree
+        USER/Algorithm
         USER/Algorithm/CRC
         USER/Algorithm/PID
         USER/BSP USB_DEVICE/App
@@ -81,9 +82,12 @@ include_directories(Core/Inc
         Drivers/CMSIS/Device/ST/STM32H7xx/Include
         Drivers/CMSIS/Include
         USER/Module/remote/FS_16
+        USER/Module/IMU USER/Application/IMU
 )
 
 include_directories(USER/BSP/Spi USER/BSP/Adc USER/Module/LCD USER/Application/System/Monitor USER/LVGL USER/LVGL/lvgl)
+include_directories(USER/Module/IMU USER/Application/IMU)
+include_directories(USER/BSP/Flash)
 
 add_definitions(-DDEBUG -DUSE_PWR_LDO_SUPPLY -DUSE_HAL_DRIVER -DSTM32H723xx)
 
@@ -111,6 +115,7 @@ add_link_options(-mcpu=cortex-m7 -mthumb -mthumb-interwork)
 add_link_options(-T ${LINKER_SCRIPT})
 
 add_executable(${PROJECT_NAME}.elf ${SOURCES} ${LINKER_SCRIPT})
+target_link_libraries(${PROJECT_NAME}.elf PRIVATE m)
 
 # 板型由 CLion 的 CMake Profile / Preset 选择。
 set(BOARD_TYPE "CHASSIS" CACHE STRING "Board type")

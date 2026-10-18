@@ -53,6 +53,8 @@ include_directories(USER/BSP/Uart)
 include_directories(USER/Module/DMMotor)
 
 include_directories(USER/BSP/Spi USER/BSP/Adc USER/Module/LCD)
+include_directories(USER/Module/IMU USER/Application/IMU)
+include_directories(USER/BSP/Flash)
 
 add_definitions(${defines})
 
@@ -65,6 +67,7 @@ add_link_options(-mcpu=${mcpu} -mthumb -mthumb-interwork)
 add_link_options(-T $${LINKER_SCRIPT})
 
 add_executable($${PROJECT_NAME}.elf $${SOURCES} $${LINKER_SCRIPT})
+target_link_libraries($${PROJECT_NAME}.elf PRIVATE m)
 
 set(HEX_FILE $${PROJECT_BINARY_DIR}/$${PROJECT_NAME}.hex)
 set(BIN_FILE $${PROJECT_BINARY_DIR}/$${PROJECT_NAME}.bin)
