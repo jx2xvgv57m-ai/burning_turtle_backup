@@ -1,2 +1,12 @@
+# clangd 配置（VS Code 的 clangd 扩展与 CLion 都读这个文件）
+# compile_commands.json 由 CMake Tools 配置后复制到工程根目录（见 .vscode/settings.json 的 cmake.copyCompileCommands）。
 CompileFlags:
-  CompilationDatabase: cmake-build-debug
+  CompilationDatabase: .
+  # GCC 的 -mthumb-interwork 是 ARMCC 遗留开关，clangd 不认；不删会报 unknown argument。
+  Remove:
+    - -mthumb-interwork
+  # GCC 自带的头文件目录（stdbool.h/stdint.h 等），当前 xPack GCC 15.2.1 的路径。
+  # 换编译器版本后需要跟着改这一行。
+  Add:
+    - -isystem
+    - D:/stm32_tools/versions/gcc/github-v15.2.1-1.1-bae6a3d1/lib/gcc/arm-none-eabi/15.2.1/include
