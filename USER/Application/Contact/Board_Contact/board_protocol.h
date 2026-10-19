@@ -15,17 +15,8 @@ typedef enum
     GIMBAL_DETEDCT_ID = 0x080,
 } BoardContactId;
 
-typedef struct
-{
-    launcher_chassis_send_t launcher_chassis_send;
-} Chassis_info_pack1_t;
 
-extern Chassis_info_pack1_t Chassis_info_pack1;
 
-typedef struct {
-    launcher_gimbal_send_t launcher_gimbal_send;
-} Gimbal_info_pack1_t;
- extern Gimbal_info_pack1_t Gimbal_info_pack1;
 
 /************************************************
  * @brief Gimbal检测信息
@@ -44,7 +35,7 @@ typedef struct {
  
 /* 检查实际sizeof，包含对齐填充。新增类型时一起添加断言。 */
  _Static_assert(sizeof(Gimbal_DETECT_info_t) <= 8, "Gimbal_DETECT_info_t exceeds one CAN frame");
- _Static_assert(sizeof(Chassis_info_pack1_t) <= 8, "Chassis_info_pack1_t exceeds one CAN frame");
+ //_Static_assert(sizeof(Chassis_info_pack1_t) <= 8, "Chassis_info_pack1_t exceeds one CAN frame");
 
 // _Static_assert(sizeof(BoardChassisFeedback) <= 8, "BoardChassisFeedback exceeds one CAN frame");
 // _Static_assert(sizeof(BoardChassisRotationFeedback) <= 8, "BoardChassisRotationFeedback exceeds one CAN frame");

@@ -20,8 +20,7 @@ void BoardContact_Send(void);
 *                                              外部变量
 *********************************************************************************************************/
 bool BoardContact_init_flag = false;
-Chassis_info_pack1_t Chassis_info_pack1;
-Gimbal_info_pack1_t Gimbal_info_pack1;
+
 Gimbal_DETECT_info_t Gimbal_DETECT_info;
 /*********************************************************************************************************
 *                                              内部变量
