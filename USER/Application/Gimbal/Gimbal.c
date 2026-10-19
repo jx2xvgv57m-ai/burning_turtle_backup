@@ -53,14 +53,12 @@ void gimbal_init(void)
 /***************************初始化电机***************************/
 
     {
-        DJIMotorRegister(MODULE_MOTOR_6020_TEST,CAN_BUS_2,DJI_GM6020,2);
-        DetectRegister(MODULE_MOTOR_6020_TEST, 100);
+        DJIMotorRegister(MODULE_MOTOR_6020_TEST,CAN_BUS_2,DJI_GM6020,2,100U);
         PIDInit(&motor_6020, 5.0f, 0.1f, 0.0f, 10000.0f, 10000.0f);
     }//6020电机
 
     {
-        DJIMotorRegister(MODULE_MOTOR_3508_TEST,CAN_BUS_2,DJI_M3508,4);
-        DetectRegister(MODULE_MOTOR_3508_TEST, 100);
+        DJIMotorRegister(MODULE_MOTOR_3508_TEST,CAN_BUS_2,DJI_M3508,4,100U);
         PIDInit(&motor_3508, 5.0f, 0.1f, 0.0f, 10000.0f, 10000.0f);
     }//3508电机
 
