@@ -8,7 +8,6 @@
 
 typedef enum {
     GIMBAL_RELAX,
-    GIMBAL_INIT,
     GIMBAL_ACTIVE,
     GIMBAL_AUTO,
 } gimbal_e;
@@ -32,7 +31,7 @@ typedef enum {
 /** 
  * @brief 机器人控制结构体,所有控制指令都通过该结构体传递
  */
-typedef struct {
+typedef struct robot_ctrl_t {
     //模式
     gimbal_e gimbal_mode;
     ChassisMode_e chassis_mode;
