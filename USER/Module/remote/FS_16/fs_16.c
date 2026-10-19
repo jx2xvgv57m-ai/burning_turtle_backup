@@ -1,4 +1,5 @@
 #include "fs_16.h"
+#include "remote_type.h"
 #include "bsp_uart.h"
 #include "detect.h"
 
@@ -55,9 +56,9 @@ static bool RemoteDecodeFs16(const uint8_t frame[REMOTE_FS16_FRAME_LENGTH], Remo
     raw_switch[2] = Decode11(frame + 13, 3);
     for (uint8_t index = 0; index < 6U; ++index)
         decoded.channel[index] = Fs16ToDjiRange(raw_channel[index]);
-    decoded.switch_left = Fs16Switch(raw_switch[0]);
-    decoded.switch_right = Fs16Switch(raw_switch[1]);
-    decoded.switch_extra_left = Fs16Switch(raw_switch[2]);
+    decoded.switch_extra_left = Fs16Switch(raw_switch[0]);
+    decoded.switch_left = Fs16Switch(raw_switch[1]);
+    decoded.switch_right = Fs16Switch(raw_switch[2]);
     decoded.switch_extra_right = Fs16Switch(raw_switch[3]);
     if (decoded.switch_left == 0 || decoded.switch_right == 0 ||
         decoded.switch_extra_left == 0 || decoded.switch_extra_right == 0) return false;

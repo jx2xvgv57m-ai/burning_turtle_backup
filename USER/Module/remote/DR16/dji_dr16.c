@@ -1,4 +1,5 @@
 #include "dji_dr16.h"
+#include "remote_type.h"
 #include "bsp_uart.h"
 #include "detect.h"
 
