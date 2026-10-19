@@ -9,6 +9,7 @@
 #include "dm_motor.h"
 #include "pid.h"
 #include "FS_16/fs_16.h"
+#include "Remote.h"
 /*********************************************************************************************************
 *                                              内部函数声明
 *********************************************************************************************************/
@@ -96,7 +97,7 @@ float target_position;
 void gimbal_ctrl(void)
 {
 
-    if (remote_fs16.switch_right == REMOTE_SWITCH_DOWN) {
+    if (remote_fs16.switch_extra_right != REMOTE_SWITCH_UP) {
         dji_motor_output[MODULE_MOTOR_6020_TEST] =  PIDCalculate(&motor_6020, dji_motor_measure[MODULE_MOTOR_6020_TEST].speed_rpm, rpm_6020);
         dji_motor_output[MODULE_MOTOR_3508_TEST] =  PIDCalculate(&motor_3508, dji_motor_measure[MODULE_MOTOR_3508_TEST].speed_rpm, remote_fs16.channel[4]);
         //DMMotorSendCommand(MODULE_MOTOR_4310_TEST, DM_ENABLE);
@@ -111,7 +112,7 @@ void gimbal_ctrl(void)
 
      target_position =
         (DM_4340_TEST_MID_POSITION) +
-         remote_fs16.channel[3] / (float)REMOTE_CHANNEL_MAX *
+         remote_fs16.channel[SUSPENSION_CHANNEL] / (float)REMOTE_CHANNEL_MAX *
         (DM_4340_TEST_MAX_POSITION - DM_4340_TEST_MIN_POSITION) * 0.5f;
 
 
