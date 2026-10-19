@@ -57,7 +57,7 @@ extern int16_t dji_motor_output[DJI_MOTOR_MAX_COUNT];
 CAN_Status DJIMotorInit(void);
 
 /**
- * @brief 绑定固定软件编号与实际电机，自动计算反馈 ID 和发送组，不启动总线。
+ * @brief 绑定固定软件编号与实际电机，注册掉线检测，自动计算反馈 ID 和发送组，不启动总线。
  * @param[in] index Module.h中的设备枚举，例如MOTOR_YAW，范围0..MODULE_COUNT-1。
  *                  直接作为反馈/输出数组下标，允许乱序注册。
  *                  应用负责选择电机名称，未注册为电机的列表项不参与发送。
@@ -66,17 +66,18 @@ CAN_Status DJIMotorInit(void);
  *                 用于选择协议 ID、发送分组和给定限幅。
  * @param[in] motor_id 电调/拨码设置的硬件编号：M2006/M3508 为 1..8，
  *                     GM6020 为 1..7；不是 0x201 等报文 ID，也不是软件 index。
+ * @param[in] timeout_ms 掉线超时阈值，范围1..0x7FFFFFFF毫秒，成功时内部调用DetectRegister。
  * @retval CAN_STATUS_OK 注册成功。
- * @retval CAN_STATUS_INVALID_ARGUMENT 软件编号、总线、型号或硬件编号超出范围。
- * @retval CAN_STATUS_DUPLICATE_ID 软件编号已占用，或同总线反馈 ID/发送槽冲突。
+ * @retval CAN_STATUS_INVALID_ARGUMENT 软件编号、总线、型号、硬件编号或超时阈值超出范围。
+ * @retval CAN_STATUS_DUPLICATE_ID 电机或检测编号已占用，或同总线反馈 ID/发送槽冲突。
  * @retval CAN_STATUS_NO_RESOURCE BSP 接收路由容量不足。
  * @pre 在启动 CAN 和控制任务之前串行调用。
  * @note 失败不占用编号，不提供注销；同一电机只注册一次。
- *       若需掉线检测，启动CAN前另行 DetectRegister(index, timeout_ms)。
+ *       成功时自动注册掉线检测，初始离线；应用无需另行DetectRegister。
  *       有效反馈自动DetectUpdate(index)，周期DetectCheck()后读取detect_list[index].status。
  *       多圈计算要求相邻反馈间转动小于半圈；首帧多圈角度等于单圈角度。
  */
-CAN_Status DJIMotorRegister(ModuleIndex index, CAN_Bus bus, DJI_MotorType type, uint8_t motor_id);
+CAN_Status DJIMotorRegister(ModuleIndex index, CAN_Bus bus, DJI_MotorType type, uint8_t motor_id, uint32_t timeout_ms);
 /**
  * @brief 统一发送所有已注册电机的给定，每个已用组一帧，无传入参数。
  * @pre 已成功调用 DJIMotorInit；上层先填写 dji_motor_output[index]。

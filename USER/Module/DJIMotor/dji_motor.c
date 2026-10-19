@@ -65,16 +65,18 @@ CAN_Status DJIMotorInit(void)
     return result;
 }
 
-CAN_Status DJIMotorRegister(ModuleIndex index, CAN_Bus bus, DJI_MotorType type, uint8_t motor_id)
+CAN_Status DJIMotorRegister(ModuleIndex index, CAN_Bus bus, DJI_MotorType type, uint8_t motor_id, uint32_t timeout_ms)
 {
     uint32_t rx_id;
     uint8_t group, slot;
     CAN_Status status;
     if ((uint32_t)index >= DJI_MOTOR_MAX_COUNT ||
         (uint32_t)bus >= CAN_BUS_COUNT || (uint32_t)type > DJI_GM6020 ||
-        motor_id == 0 || motor_id > (type == DJI_GM6020 ? 7 : 8))
+        motor_id == 0 || motor_id > (type == DJI_GM6020 ? 7 : 8) ||
+        timeout_ms == 0U || timeout_ms >= 0x80000000U)
         return CAN_STATUS_INVALID_ARGUMENT;
-    if (motors[index].registered) return CAN_STATUS_DUPLICATE_ID;
+    if (motors[index].registered || detect_list[index].offline_threshold != 0U)
+        return CAN_STATUS_DUPLICATE_ID;
     rx_id = (type == DJI_GM6020 ? 0x204U : 0x200U) + motor_id;
     group = (motor_id <= 4 ? 0 : 1) + (type == DJI_GM6020 ? 1 : 0);
     slot = (motor_id - 1) % 4;
@@ -84,6 +86,8 @@ CAN_Status DJIMotorRegister(ModuleIndex index, CAN_Bus bus, DJI_MotorType type, 
             return CAN_STATUS_DUPLICATE_ID;
     status = CANRegisterRx(bus, rx_id, DJIMotorDecode);
     if (status != CAN_STATUS_OK) return status;
+    /* 启动前串行注册：参数和检测槽已检查，路由成功后再注册检测。 */
+    (void)DetectRegister(index, timeout_ms);
     motors[index].bus = bus;
     motors[index].rx_id = rx_id;
     motors[index].group = group;
