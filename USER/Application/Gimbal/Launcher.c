@@ -1,4 +1,8 @@
-
+/**
+ * @author hjr on 2026/6/9.
+ * @author sanyue on 2026/10/19
+ * @note 
+ */
 
 /*********************************************************************************************************
 *                                              包含头文件
@@ -11,25 +15,30 @@
 #include "Module.h"
 #include "pid.h"
 #include "FS_16/fs_16.h"
+#include "Algo.h"
 /*********************************************************************************************************
 *                                              内部函数声明
 *********************************************************************************************************/
 bool LauncherInit(void);
 void Launcher_ctrl(void);
 void Launcher_update(void);
-
+static void Shoot_Block_Fsm_Update(void);
+static void Trigger_Control(void);
 /*********************************************************************************************************
 *                                              外部变量
 *********************************************************************************************************/
 bool launcher_init_flag = false;
 launcher_t launcher;
-launcher_t launcher;
-
+extern robot_ctrl_t robot_ctrl;
 /*********************************************************************************************************
 *                                              内部变量
 *********************************************************************************************************/
-PID motor_2006;
+uint64_t block_time = 0;
+uint64_t reverse_time = 0;
+PID tigger_2006_angle;
+PID tigger_2006_current;
 int16_t rpm_2006 = 1000;
+int motor2006_stall_time = 0;
 
 
 void LauncherTask(void const *argument) {
@@ -38,7 +47,6 @@ void LauncherTask(void const *argument) {
     for (;;) {
         Launcher_update();
         Launcher_ctrl();
-        // 这里可以添加发射器处理的逻辑
         osDelay(1);
 
     }
@@ -48,33 +56,88 @@ void LauncherTask(void const *argument) {
 bool LauncherInit(void) {
     /***************************初始化电机***************************/
     {
-        DJIMotorRegister(MODULE_MOTOR_2006_TEST,CAN_BUS_2,DJI_M2006,1);
-        PIDInit(&motor_2006, 5.0f, 0.1f, 0.0f, 10000.0f, 10000.0f);
-    }//2006电机注册
+        DJIMotorRegister(MODULE_TIGGER_MOTOR_2006,CAN_BUS_2,DJI_M2006,1,100);
+        PIDInit(&tigger_2006_angle, TRIGGER_ANGLE_PID_KP, TRIGGER_ANGLE_PID_KI, TRIGGER_ANGLE_PID_KD, TRIGGER_ANGLE_PID_MAX_OUT, TRIGGER_ANGLE_PID_MAX_IOUT);
+        PIDInit(&tigger_2006_current, TRIGGER_CURRENT_PID_KP, TRIGGER_CURRENT_PID_KI, TRIGGER_CURRENT_PID_KD, TRIGGER_CURRENT_PID_MAX_OUT, TRIGGER_CURRENT_PID_MAX_IOUT);
+    }//拨盘2006电机注册
 
     
     return true;
 }
 
 void Launcher_ctrl(void) {
-
-    if (remote_fs16.switch_right == REMOTE_SWITCH_DOWN) {
-        dji_motor_output[MODULE_MOTOR_2006_TEST]  = PIDCalculate(&motor_2006,dji_motor_measure[MODULE_MOTOR_2006_TEST].speed_rpm,rpm_2006);
-        if (remote_fs16.channel[0] < 30 && remote_fs16.channel[0] > -30){
-            rpm_2006 = 0;
-        }else{
-            rpm_2006 = remote_fs16.channel[0] * 20;
-        }
-
-       
-    } else { 
-        dji_motor_output[MODULE_MOTOR_2006_TEST]  = 0;
-
+        
+    if(robot_ctrl.shoot_state == SHOOT_OFF) {
+        return;
     }
 
+    //todo Shoot_Heat_Fsm_Update();    //热量检测状态机
+    //todo Shoot_Heat_Control();
+
+    //todo Shoot_Main_Fsm_Update();    //发射主状态机
+
+    Shoot_Block_Fsm_Update();   //堵转状态机
+
+    //todo Friction_Wheel_Control();   //摩擦轮速度、电流给定
+
+    Trigger_Control();          //拨盘速度、电流给定
 }
 
 
 void Launcher_update(void) {
 
+}
+
+
+static void Shoot_Block_Fsm_Update(void) {
+    // if(gimbal.posture_mode == GIMBAL_RELAX || shoot.friction_wheel_mode == Friction_OFF)
+    // {
+    //     shoot.block_state = BLOCK_NONE;
+    //     block_time = 0;
+    //     reverse_time = 0;
+    //     return;
+    // }
+    //todo 这里可以添加更多的条件来判断是否需要堵转检
+    switch (launcher.block_state) {
+        case BLOCK_NONE:
+            //电流大于某阈值，进入堵转检查
+            if (ABS(dji_motor_measure[MODULE_TIGGER_MOTOR_2006].given_current) > BLOCK_CURRENT) {
+                launcher.block_state = BLOCK_CHECKING;
+                block_time = xTaskGetTickCount(); //记录堵转开始时间
+            }
+            break;
+
+        case BLOCK_CHECKING:
+            //如果电流小于阈值，则退回到没有堵转
+            if (ABS(dji_motor_measure[MODULE_TIGGER_MOTOR_2006].given_current) < BLOCK_CURRENT) {
+                launcher.block_state = BLOCK_NONE;
+                block_time = 0;
+                return;
+            }
+            //堵转超过一定时间，进入堵转处理状态，拨盘反转一定时间
+            if (xTaskGetTickCount() - block_time > BLOCK_CHECK_TIME && block_time != 0) {
+                launcher.block_state = BLOCK_REVERSE;
+                block_time = 0;
+                reverse_time = xTaskGetTickCount(); //记录反转开始时间
+            }
+            break;
+
+        case BLOCK_REVERSE:
+    
+            if (xTaskGetTickCount() - reverse_time >= BLOCK_REVERSE_TIME) {
+                launcher.block_state = BLOCK_NONE;
+                reverse_time = 0;
+            }
+            break;
+
+        default:
+            launcher.block_state = BLOCK_NONE;
+            break;
+
+    }
+
+}
+
+static void Trigger_Control(void){
+    //todo
 }
