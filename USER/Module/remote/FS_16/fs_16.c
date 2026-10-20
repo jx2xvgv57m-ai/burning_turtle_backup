@@ -44,6 +44,11 @@ static bool RemoteDecodeFs16(const uint8_t frame[REMOTE_FS16_FRAME_LENGTH], Remo
     uint16_t raw_switch[4];
 
     if (frame == NULL || remote == NULL || frame[0] != 0x0FU) return false;
+    /* SBUS 帧尾为 0x00；兼容 SBUS2 的 0x04/0x14/0x24/0x34。 */
+    if (frame[24] != 0x00U && frame[24] != 0x04U && frame[24] != 0x14U &&
+        frame[24] != 0x24U && frame[24] != 0x34U) return false;
+    decoded.frame_lost = (frame[23] & 0x04U) != 0U;
+    decoded.failsafe = (frame[23] & 0x08U) != 0U;
     raw_channel[0] = Decode11(frame + 1, 0);
     raw_channel[1] = Decode11(frame + 2, 3);
     raw_channel[3] = Decode11(frame + 3, 6);
@@ -61,7 +66,13 @@ static bool RemoteDecodeFs16(const uint8_t frame[REMOTE_FS16_FRAME_LENGTH], Remo
     decoded.switch_right = Fs16Switch(raw_switch[2]);
     decoded.switch_extra_right = Fs16Switch(raw_switch[3]);
     if (decoded.switch_left == 0 || decoded.switch_right == 0 ||
-        decoded.switch_extra_left == 0 || decoded.switch_extra_right == 0) return false;
+        decoded.switch_extra_left == 0 || decoded.switch_extra_right == 0)
+    {
+        /* 失控预设值可能不在拨杆档位内，仍需上报故障；有效控制帧才能清除。 */
+        remote->frame_lost = remote->frame_lost || decoded.frame_lost;
+        remote->failsafe = remote->failsafe || decoded.failsafe;
+        return false;
+    }
     *remote = decoded;
     return true;
 }
@@ -77,6 +88,7 @@ static bool RemoteFs16Receive(uint8_t data)
 
 static void RemoteReceive(UART_RxFrame frame)
 {
+    /* 串口在线与无线链路状态分开：应用层还需检查 frame_lost/failsafe。 */
     for (uint16_t index = 0; index < frame.length; ++index)
         if (RemoteFs16Receive(frame.data[index])) DetectUpdate(frame.index);
 }

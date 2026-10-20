@@ -15,6 +15,8 @@ typedef struct Remote_Fs16
     Remote_Switch switch_right;
     Remote_Switch switch_extra_left;
     Remote_Switch switch_extra_right;
+    bool frame_lost; /**< SBUS bit2：无线链路丢帧；有效控制帧恢复后清除。 */
+    bool failsafe;   /**< SBUS bit3：接收机进入失控保护；有效控制帧恢复后清除。 */
 } Remote_Fs16;
 
 
