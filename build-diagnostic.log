@@ -1,0 +1,13 @@
+[0/2] Re-checking globbed directories...
+[1/4] Building C object CMakeFiles/burning_turtle.elf.dir/USER/Module/remote/DR16/dji_dr16.c.obj
+[2/4] Building C object CMakeFiles/burning_turtle.elf.dir/USER/Module/remote/FS_16/fs_16.c.obj
+[3/4] Linking C executable burning_turtle.elf; Building D:/robomaster/program/burning_turtle/cmake-build-chassis-debug/burning_turtle.hex / Building D:/robomaster/program/burning_turtle/cmake-build-chassis-debug/burning_turtle.bin
+D:/stm32_tools/versions/gcc/github-v15.2.1-1.1-bae6a3d1/bin/../lib/gcc/arm-none-eabi/15.2.1/../../../../arm-none-eabi/bin/ld.exe: warning: burning_turtle.elf has a LOAD segment with RWX permissions
+Memory region         Used Size  Region Size  %age Used
+         ITCMRAM:           0 B        64 KB      0.00%
+         DTCMRAM:           0 B       128 KB      0.00%
+           FLASH:      395808 B       896 KB     43.14%
+ PARAMETER_FLASH:           0 B       128 KB      0.00%
+          RAM_D1:      188944 B       320 KB     57.66%
+          RAM_D2:           0 B        32 KB      0.00%
+          RAM_D3:           0 B        16 KB      0.00%
