@@ -9,6 +9,8 @@
 #include <stdint.h>
 #include "dji_motor.h"
 #include "Algo.h"
+#include "pid.h"
+#include "Feedforward_PID.h"
 
 /*********************************************************************************************************
 *                                              枚举结构体定义
@@ -48,11 +50,20 @@ typedef struct {
 }Heat_Detection_t;
 
 typedef struct tigger_t{
+    PID tigger_2006_angle;
+    PID tigger_2006_current;
     volatile DJI_MotorMeasure *tigger_motor_measure;//指针指向拨盘电机的测量数据
     int16_t *tigger_give_current;//指针指向拨盘电机的给出电流
     int16_t tigger_target_speed;//拨盘电机的目标速度(转子rpm)
-    int16_t tigger_target_angle;//拨盘电机的目标角度
+    int16_t tigger_target_ecd;//拨盘电机的目标角度
 }tigger_t; 
+
+typedef struct Friction_t{
+    VSP_PID_t feedforward;
+    volatile DJI_MotorMeasure *motor_measure;
+    int16_t target_speed;
+    int16_t *Friction_give_current;
+}Friction_t ;
 
 /* 发射机构的信息集合 */
 typedef struct launcher_t{
@@ -61,6 +72,8 @@ typedef struct launcher_t{
 
     /* 摩擦轮状态 */
     Friction_Wheel_Mode_e friction_wheel_mode;
+    Friction_t friction_l;
+    Friction_t friction_r;
 
     /* 堵转检测状态 */
     Block_State_e block_state;
@@ -94,21 +107,21 @@ typedef struct launcher_t{
 #define TRIGGER_CURRENT_PID_MAX_OUT   16384.0f
 
 //摩擦轮前馈参数
-#define SHOOT_FRICTION_L_K0 4.0f//3.0f
-#define SHOOT_FRICTION_L_K1 0.6f
-#define SHOOT_FRICTION_L_K2 10.0f//8.0f//8
+#define SHOOT_FRICTION_L_K0     4.0f//3.0f
+#define SHOOT_FRICTION_L_K1     0.6f
+#define SHOOT_FRICTION_L_K2     10.0f//8.0f//8
 #define SHOOT_FRICTION_L_MINKP  0.0f
 
-#define SHOOT_FRICTION_R_K0 4.0f
-#define SHOOT_FRICTION_R_K1 0.6f
-#define SHOOT_FRICTION_R_K2 10.0f//8
-#define SHOOT_FRICTION_R_MINKP  0.0f
+#define SHOOT_FRICTION_R_K0     SHOOT_FRICTION_L_K0
+#define SHOOT_FRICTION_R_K1     SHOOT_FRICTION_L_K1
+#define SHOOT_FRICTION_R_K2     SHOOT_FRICTION_L_K2
+#define SHOOT_FRICTION_R_MINKP  SHOOT_FRICTION_L_MINKP 
 
 // 摩擦轮转速
 #define FRICTION_WHEEL_SPEED  (-6100) //测试速度：-800
 
 // 拨盘转速
-#define TRIGGER_SPEED (3800) //俯视拨盘，拨盘要顺时针转
+#define TRIGGER_SPEED (7000) //俯视拨盘，拨盘要顺时针转
 #define TRIGGER_REVERSE_SPEED (SIGN(-TRIGGER_SPEED)*5000) //反转的转速
 
 //一颗弹丸的编码值
