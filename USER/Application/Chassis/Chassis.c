@@ -2,8 +2,6 @@
 #include <math.h>
 #include <stdbool.h>
 #include "cmsis_os.h"
-#include "detect.h"
-#include "dm_motor.h"
 #include "dji_motor.h"
 #include "pid.h"
 #include "system_task.h"
