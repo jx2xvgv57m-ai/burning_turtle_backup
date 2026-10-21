@@ -114,6 +114,7 @@ static void Shoot_Block_Fsm_Update(void) {
             if (ABS(dji_motor_measure[MODULE_TIGGER_MOTOR_2006].given_current) > BLOCK_CURRENT) {
                 launcher.block_state = BLOCK_CHECKING;
                 block_time = xTaskGetTickCount(); //记录堵转开始时间
+                BuzzerOff();
             }
             break;
 
@@ -133,10 +134,11 @@ static void Shoot_Block_Fsm_Update(void) {
             break;
 
         case BLOCK_REVERSE:
-    
+
             if (xTaskGetTickCount() - reverse_time >= BLOCK_REVERSE_TIME) {
-                launcher.block_state = BLOCK_NONE;
+                launcher.block_state = BLOCK_NONE;//堵转处理完成，进入空闲状态
                 reverse_time = 0;
+                BuzzerOn();
             }
             break;
 
@@ -149,5 +151,51 @@ static void Shoot_Block_Fsm_Update(void) {
 }
 
 static void Trigger_Control(void){
-    //todo
+    if (robot_ctrl.shoot_state != SHOOT_SINGLE) {
+        
+    }
+    if (robot_ctrl.shoot_state == SHOOT_OFF) {
+        *launcher.tigger.tigger_give_current = 0;
+        launcher.tigger.tigger_target_speed = 0;
+        return;
+    }
+
+    //堵转检测
+     if(launcher.block_state == BLOCK_REVERSE && robot_ctrl.shoot_state != SHOOT_OFF && robot_ctrl.shoot_state != SHOOT_IDLE)
+    {
+        launcher.tigger.tigger_target_speed =  TRIGGER_REVERSE_SPEED;
+        *launcher.tigger.tigger_give_current = PIDCalculate(&tigger_2006_current, 
+                                                            launcher.tigger.tigger_motor_measure->speed_rpm, 
+                                                            launcher.tigger.tigger_target_speed);
+
+        return;
+    }
+
+    //正常控制
+    switch (robot_ctrl.shoot_state) {
+        case SHOOT_OFF:
+            //todo 关闭模式，拨盘不转
+            *launcher.tigger.tigger_give_current = 0;
+            launcher.tigger.tigger_target_speed = 0;
+            break;
+
+        case SHOOT_IDLE:
+            *launcher.tigger.tigger_give_current = 0;
+            break;
+
+        case SHOOT_SINGLE: {
+            //单发模式，拨盘转动一定角度
+            break;
+        }
+        case SHOOT_CONTINUE:
+            //连发模式，拨盘持续转动
+            launcher.tigger.tigger_target_speed = TRIGGER_SPEED;
+            *launcher.tigger.tigger_give_current = PIDCalculate(&tigger_2006_current, 
+                                                                launcher.tigger.tigger_motor_measure->speed_rpm, 
+                                                                launcher.tigger.tigger_target_speed);
+            break;
+
+
+    }
+
 }
