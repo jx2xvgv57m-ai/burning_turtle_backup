@@ -17,13 +17,28 @@
 #include "detect.h"
 #include <stdarg.h>
 #include <stdio.h>
-#include <string.h>
+
 
 /** @brief monitor 任务周期（ms）。摇杆去抖 20ms，10ms 采样键值、按需重绘足够。 */
 #define MONITOR_TASK_PERIOD_MS 10U
 
 /* —— 内部状态（setter 可能来自其他任务，用 volatile）—— */
 static volatile Monitor_EnableState s_enable_state = MONITOR_ENABLE_DISABLED;
+
+/* 按 Module.h 的分组计数确定列表长度；COUNT 标记本身不是设备。
+ * 云台段从 0 开始；底盘列表保留 4340 测试项，再接底盘段。
+ * MODULE_CHASSIS_COUNT 后、MODULE_COUNT 前的共用设备，两块板都显示。 */
+#ifdef GIMBAL_BOARD
+#define MONITOR_BOARD_MODULE_COUNT MODULE_GIMBAL_COUNT
+#elif defined(CHASSIS_BOARD)
+#define MONITOR_BOARD_MODULE_COUNT (MODULE_CHASSIS_COUNT - MODULE_GIMBAL_COUNT)
+#else
+#define MONITOR_BOARD_MODULE_COUNT 0U
+#endif
+
+const uint32_t module_count = MONITOR_BOARD_MODULE_COUNT +
+                              (MODULE_COUNT - MODULE_CHASSIS_COUNT - 1U);
+
 static volatile uint8_t s_device_online[MODULE_COUNT];
 
 /* —— 信息栏日志环形缓冲（生产者 = 任意任务，消费者 = monitor 任务）——
@@ -37,22 +52,50 @@ static uint32_t        s_log_rendered = 0U; /* 已刷到 UI 的槽（仅 monitor
 /* —— Module.h 的设备显示名表（UTF-8，与 detect_list 同下标）—— */
 const Module_DeviceMeta module_device_meta[MODULE_COUNT] =
 {
-    [MODULE_MOTOR_6020_TEST] = { MODULE_MOTOR_6020_TEST, 0U, "电机6020" },
-    [MODULE_MOTOR_4310_TEST] = { MODULE_MOTOR_4310_TEST, 0U, "电机4310" },
-    [MODULE_MOTOR_3508_TEST] = { MODULE_MOTOR_3508_TEST, 0U, "电机3508" },
-    [MODULE_MOTOR_2006_TEST] = { MODULE_MOTOR_2006_TEST, 0U, "电机2006" },
-    [MODULE_TIGGER_MOTOR_2006] = { MODULE_TIGGER_MOTOR_2006, 0U, "Trigger 2006" },
-    [MODULE_MOTOR_4340_TEST] = { MODULE_MOTOR_4340_TEST, 0U, "leg_4340" },
-    [MODULE_REMOTE_MAIN]     = { MODULE_REMOTE_MAIN,     0U, "遥控器"   },
     [MODULE_IMU_MAIN]        = { MODULE_IMU_MAIN,        0U, "IMU"      },
 #ifdef GIMBAL_BOARD
-    [MODULE_BOARD_CHASSIS]   = { MODULE_BOARD_CHASSIS,   0U, "下板"     },
+    [MODULE_BOARD_CHASSIS]          = { MODULE_BOARD_CHASSIS,   0U, "下板"     },
+    [MODULE_TIGGER_MOTOR_2006]      = { MODULE_TIGGER_MOTOR_2006, 0U, "Trigger 2006" },
+    [MODULE_LAUNCHER_MOTOR_3508_L]  = { MODULE_LAUNCHER_MOTOR_3508_L, 0U, "Launcher L" },
+    [MODULE_LAUNCHER_MOTOR_3508_R]  = { MODULE_LAUNCHER_MOTOR_3508_R, 0U, "Launcher R" },    
+    [MODULE_GIMBAL_DOWN_PITCH]      = { MODULE_GIMBAL_DOWN_PITCH, 0U, "PITCH Down" },
+    [MODULE_GIMBAL_UP_PITCH]        = { MODULE_GIMBAL_UP_PITCH, 0U, "PITCH Up" },
+    [MODULE_GIMBAL_YAW]             = { MODULE_GIMBAL_YAW, 0U, "YAW" },
+    [MODULE_REMOTE_MAIN]            = { MODULE_REMOTE_MAIN,0U, "遥控器"   },
+    [MODULE_MINIPC]                 = { MODULE_MINIPC, 0U, "MINI PC"   },
+
+    [MODULE_MOTOR_4340_TEST] = { MODULE_MOTOR_4340_TEST, 0U, "leg_4340" },
+
 #endif
 #ifdef CHASSIS_BOARD
+    [MODULE_CHASSIS_MOTOR_3508_RF] = { MODULE_CHASSIS_MOTOR_3508_RF, 0U, "3508 RF" },
+    [MODULE_CHASSIS_MOTOR_3508_LF] = { MODULE_CHASSIS_MOTOR_3508_LF, 0U, "3508 LF" },
+    [MODULE_CHASSIS_MOTOR_3508_RB] = { MODULE_CHASSIS_MOTOR_3508_RB, 0U, "3508 RB" },
+    [MODULE_CHASSIS_MOTOR_3508_LB] = { MODULE_CHASSIS_MOTOR_3508_LB, 0U, "3508 LB" },
+    [MODULE_REFEREE]         = { MODULE_REFEREE,         0U, "Referee"  },
+    [MODULE_CAP]             = { MODULE_CAP,             0U, "CAP"      },
     [MODULE_BOARD_GIMBAL]    = { MODULE_BOARD_GIMBAL,    0U, "上板"     },
     [MODULE_MOTOR_4340_TEST]   = { MODULE_MOTOR_4340_TEST,   0U, "DM4340"     },
 #endif
 };
+
+ModuleIndex Monitor_GetDeviceIndex(uint32_t list_index)
+{
+    if (list_index >= module_count) return MODULE_COUNT;
+
+    if (list_index >= MONITOR_BOARD_MODULE_COUNT)
+        return (ModuleIndex)(MODULE_CHASSIS_COUNT + 1U +
+                             list_index - MONITOR_BOARD_MODULE_COUNT);
+
+#ifdef GIMBAL_BOARD
+    return (ModuleIndex)list_index;
+#elif defined(CHASSIS_BOARD)
+    return list_index == 0U ? MODULE_MOTOR_4340_TEST :
+                             (ModuleIndex)(MODULE_GIMBAL_COUNT + list_index);
+#else
+    return MODULE_COUNT;
+#endif
+}
 
 
 void MonitorInit(void)
@@ -85,9 +128,10 @@ void MonitorTask(void const *argument)
         MonitorUiTick();
         LvglHandler();
 
-        for (uint32_t i = 0U; i < (uint32_t)MODULE_COUNT; ++i)
+        for (uint32_t i = 0U; i < module_count; ++i)
         {
-            Monitor_SetDeviceOnline((ModuleIndex)i, (uint8_t)detect_list[i].status);
+            ModuleIndex dev = Monitor_GetDeviceIndex(i);
+            Monitor_SetDeviceOnline(dev, (uint8_t)detect_list[dev].status);
         }
 
         osDelay(MONITOR_TASK_PERIOD_MS);

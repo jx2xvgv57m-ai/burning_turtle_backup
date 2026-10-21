@@ -31,6 +31,12 @@ void MonitorInit(void);
 /** @brief monitor FreeRTOS 任务体（在 MX_FREERTOS_Init 中创建，别在默认任务里跑）。 */
 void MonitorTask(void const *argument);
 
+/** @brief 当前板型的设备列表长度，由 Module.h 的分组计数决定，包含共用设备。 */
+extern const uint32_t module_count;
+
+/** @brief 列表序号转为全局设备编号；越界返回 MODULE_COUNT。 */
+ModuleIndex Monitor_GetDeviceIndex(uint32_t list_index);
+
 /* —— 供上层写入的接口 —— */
 
 /** @brief 设置桌面显示的车辆使能状态。 */
