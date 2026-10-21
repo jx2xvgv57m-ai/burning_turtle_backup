@@ -112,7 +112,7 @@ void gimbal_ctrl(void)
 
      target_position =
         (DM_4340_TEST_MID_POSITION) +
-         remote_fs16.channel[SUSPENSION_CHANNEL] / (float)REMOTE_CHANNEL_MAX *
+         -remote_fs16.channel[SUSPENSION_CHANNEL] / (float)REMOTE_CHANNEL_MAX *
         (DM_4340_TEST_MAX_POSITION - DM_4340_TEST_MIN_POSITION) * 0.5f;
 
 
