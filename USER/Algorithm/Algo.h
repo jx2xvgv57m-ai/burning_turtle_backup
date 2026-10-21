@@ -11,3 +11,19 @@
 #ifndef SIGN
 #define SIGN(x) (((x) > 0) - ((x) < 0))
 #endif
+
+/**
+ * @brief 对变量进行对称限幅，限制在 [-limit, limit] 范围内
+ * @param[in,out] x     待限幅的可修改变量，直接传变量，无需取地址
+ * @param[in] limit     限幅值，必须为非负数
+ * @note 参数可能被多次求值，不要传入带自增、自减等副作用的表达式。
+ */
+#define FABS_LIMIT(x, limit)           \
+    do {                              \
+        if ((x) > (limit)) {          \
+            (x) = (limit);            \
+        } else if ((x) < -(limit)) {  \
+            (x) = -(limit);           \
+        }                             \
+    } while (0)
+
