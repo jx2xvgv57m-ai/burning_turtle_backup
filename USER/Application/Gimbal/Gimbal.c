@@ -97,7 +97,7 @@ float target_position;
 void gimbal_ctrl(void)
 {
 
-    if (remote_fs16.switch_extra_right != REMOTE_SWITCH_UP) {
+    if (remote_fs16.switch_extra_right != REMOTE_SWITCH_UP && !remote_fs16.failsafe) {
         dji_motor_output[MODULE_MOTOR_6020_TEST] =  PIDCalculate(&motor_6020, dji_motor_measure[MODULE_MOTOR_6020_TEST].speed_rpm, rpm_6020);
         dji_motor_output[MODULE_MOTOR_3508_TEST] =  PIDCalculate(&motor_3508, dji_motor_measure[MODULE_MOTOR_3508_TEST].speed_rpm, remote_fs16.channel[4]);
         //DMMotorSendCommand(MODULE_MOTOR_4310_TEST, DM_ENABLE);
