@@ -214,7 +214,7 @@ static void ui_dev_page_set(uint32_t page)
     if (page >= s_dev_page_count) page = s_dev_page_count - 1U;
     s_dev_page = page;
 
-    for (uint32_t i = 0U; i < MODULE_COUNT; ++i)
+    for (uint32_t i = 0U; i < module_count; ++i)
     {
         if (s_dev_row[i] == NULL) continue;
         if ((i / DEV_PAGE_SIZE) == page)
@@ -316,10 +316,11 @@ static void ui_build_device(void)
     ui_style_screen(s_dev_screen);
     ui_add_title(s_dev_screen, "设备监测");
 
-    s_dev_page_count = (MODULE_COUNT + DEV_PAGE_SIZE - 1U) / DEV_PAGE_SIZE;
+    s_dev_page_count = (module_count + DEV_PAGE_SIZE - 1U) / DEV_PAGE_SIZE;
+    if (s_dev_page_count == 0U) s_dev_page_count = 1U;
     s_dev_page = 0U;
 
-    /* 设备列表：Module.h 的 module_device_meta[MODULE_COUNT] 驱动 */
+    /* 按当前板型的列表长度建行，列表序号映射回全局设备编号。 */
     lv_obj_t *list = lv_obj_create(s_dev_screen);
     lv_obj_clear_flag(list, LV_OBJ_FLAG_SCROLLABLE);
     lv_obj_set_style_bg_opa(list, LV_OPA_TRANSP, 0);
@@ -331,8 +332,10 @@ static void ui_build_device(void)
     lv_obj_set_flex_flow(list, LV_FLEX_FLOW_COLUMN);
     lv_obj_set_style_pad_row(list, 5, 0);
 
-    for (uint32_t i = 0U; i < MODULE_COUNT; ++i)
+    for (uint32_t pos = 0U; pos < module_count; ++pos)
     {
+        ModuleIndex dev = Monitor_GetDeviceIndex(pos);
+
         lv_obj_t *row = lv_obj_create(list);
         lv_obj_clear_flag(row, LV_OBJ_FLAG_SCROLLABLE);
         lv_obj_set_style_bg_color(row, lv_color_hex(MONITOR_PANEL_COLOR), 0);
@@ -347,21 +350,22 @@ static void ui_build_device(void)
         lv_obj_set_flex_align(row, LV_FLEX_ALIGN_SPACE_BETWEEN, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
 
         lv_obj_t *name = lv_label_create(row);
-        lv_label_set_text(name, module_device_meta[i].name);
+        lv_label_set_text(name, module_device_meta[dev].name != NULL ?
+                                module_device_meta[dev].name : "Unnamed");
         lv_obj_set_style_text_font(name, &monitor_font_cn, 0);
         lv_obj_set_style_text_color(name, lv_color_hex(MONITOR_TEXT_COLOR), 0);
         lv_obj_set_flex_grow(name, 1);
-        s_dev_name[i] = name;
+        s_dev_name[pos] = name;
 
-        s_dev_dot[i] = ui_add_dot(row, MONITOR_OFFLINE_COLOR);
+        s_dev_dot[pos] = ui_add_dot(row, MONITOR_OFFLINE_COLOR);
 
-        s_dev_status[i] = lv_label_create(row);
-        lv_label_set_text(s_dev_status[i], s_txt_offline);
-        lv_obj_set_style_text_font(s_dev_status[i], &monitor_font_cn, 0);
-        lv_obj_set_style_text_color(s_dev_status[i], lv_color_hex(MONITOR_OFFLINE_COLOR), 0);
+        s_dev_status[pos] = lv_label_create(row);
+        lv_label_set_text(s_dev_status[pos], s_txt_offline);
+        lv_obj_set_style_text_font(s_dev_status[pos], &monitor_font_cn, 0);
+        lv_obj_set_style_text_color(s_dev_status[pos], lv_color_hex(MONITOR_OFFLINE_COLOR), 0);
 
-        s_dev_row[i] = row;
-        s_dev_order[i] = i;                       /* 初始按设备下标排 */
+        s_dev_row[pos] = row;
+        s_dev_order[pos] = dev;                   /* 紧凑显示位映射回全局设备下标 */
     }
 
     /* 底部：翻页提示 + 页码 + 返回按钮 */
@@ -430,13 +434,19 @@ static void ui_refresh_devices(void)
     /* 期望显示顺序：离线在前，组内保持设备下标序（稳定排序） */
     uint32_t order[MODULE_COUNT];
     uint32_t n = 0U;
-    for (uint32_t dev = 0U; dev < MODULE_COUNT; ++dev)
+    for (uint32_t i = 0U; i < module_count; ++i)
+    {
+        ModuleIndex dev = Monitor_GetDeviceIndex(i);
         if (!Monitor_GetDeviceOnline(dev)) order[n++] = dev;
-    for (uint32_t dev = 0U; dev < MODULE_COUNT; ++dev)
+    }
+    for (uint32_t i = 0U; i < module_count; ++i)
+    {
+        ModuleIndex dev = Monitor_GetDeviceIndex(i);
         if (Monitor_GetDeviceOnline(dev)) order[n++] = dev;
+    }
 
     /* 只有某显示位换了设备、或该设备状态变了才重刷这一行 */
-    for (uint32_t pos = 0U; pos < MODULE_COUNT; ++pos)
+    for (uint32_t pos = 0U; pos < module_count; ++pos)
     {
         uint32_t dev = order[pos];
         uint8_t on  = Monitor_GetDeviceOnline(dev);
@@ -450,7 +460,8 @@ static void ui_refresh_devices(void)
         const char *txt  = on ? s_txt_online : s_txt_offline;
 
         if (s_dev_name[pos] != NULL)
-            lv_label_set_text(s_dev_name[pos], module_device_meta[dev].name);
+            lv_label_set_text(s_dev_name[pos], module_device_meta[dev].name != NULL ?
+                                              module_device_meta[dev].name : "Unnamed");
         if (s_dev_dot[pos] != NULL)
             lv_obj_set_style_bg_color(s_dev_dot[pos], lv_color_hex(color), 0);
         if (s_dev_status[pos] != NULL)
