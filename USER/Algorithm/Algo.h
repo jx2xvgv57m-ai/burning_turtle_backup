@@ -6,3 +6,8 @@
 #ifndef ABS
 #define ABS(x) ( (x)>0?(x):-(x) )
 #endif
+
+
+#ifndef SIGN
+#define SIGN(x) (((x) > 0) - ((x) < 0))
+#endif

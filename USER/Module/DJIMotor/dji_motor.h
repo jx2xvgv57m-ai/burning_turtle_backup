@@ -22,7 +22,7 @@ typedef enum
     DJI_GM6020
 } DJI_MotorType;
 
-typedef struct
+typedef struct DJI_MotorMeasure
 {
     uint16_t ecd;          /**< 编码器 0..8191。 */
     uint16_t last_ecd;

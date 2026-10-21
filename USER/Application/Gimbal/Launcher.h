@@ -7,6 +7,8 @@
 *********************************************************************************************************/
 #include <stdbool.h>
 #include <stdint.h>
+#include "dji_motor.h"
+#include "Algo.h"
 
 /*********************************************************************************************************
 *                                              枚举结构体定义
@@ -43,18 +45,19 @@ typedef struct {
     uint16_t heat_limit;
     uint32_t suspect_start_cycle;
     uint32_t last_update_cycle;
-
-
 }Heat_Detection_t;
 
+typedef struct tigger_t{
+    volatile DJI_MotorMeasure *tigger_motor_measure;//指针指向拨盘电机的测量数据
+    int16_t *tigger_give_current;//指针指向拨盘电机的给出电流
+    int16_t tigger_target_speed;//拨盘电机的目标速度(转子rpm)
+    int16_t tigger_target_angle;//拨盘电机的目标角度
+}tigger_t; 
+
 /* 发射机构的信息集合 */
-typedef struct {
-    /* 电机信息 */
-
-    //todo 引入指针？有待商榷看看怎么操作，还是不引用
-
-    /* 发射机构状态 */
-    // Shoot_Main_State_e shoot_state;
+typedef struct launcher_t{
+    /* 拨盘信息 */
+    tigger_t tigger;
 
     /* 摩擦轮状态 */
     Friction_Wheel_Mode_e friction_wheel_mode;
@@ -105,7 +108,8 @@ typedef struct {
 #define FRICTION_WHEEL_SPEED  (-6100) //测试速度：-800
 
 // 拨盘转速
-#define TRIGGER_SPEED (-3800) //俯视拨盘，拨盘要顺时针转
+#define TRIGGER_SPEED (3800) //俯视拨盘，拨盘要顺时针转
+#define TRIGGER_REVERSE_SPEED (SIGN(-TRIGGER_SPEED)*5000) //反转的转速
 
 //一颗弹丸的编码值
 #define DEGREE_45_TO_ENCODER  ((36 * 8192) / 8 )// 2006电机转子转一圈编码值：8192，减速比为1:36
