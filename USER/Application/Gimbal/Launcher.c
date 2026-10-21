@@ -16,12 +16,13 @@
 #include "pid.h"
 #include "FS_16/fs_16.h"
 #include "Algo.h"
+#include "buzzer.h"
 /*********************************************************************************************************
 *                                              内部函数声明
 *********************************************************************************************************/
 bool LauncherInit(void);
-void Launcher_ctrl(void);
-void Launcher_update(void);
+static void Launcher_ctrl(void);
+static void Launcher_update(void);
 static void Shoot_Block_Fsm_Update(void);
 static void Trigger_Control(void);
 /*********************************************************************************************************
@@ -45,8 +46,12 @@ void LauncherTask(void const *argument) {
     (void)argument;
     launcher_init_flag = LauncherInit();
     for (;;) {
+        vTaskSuspendAll();//防止其他任务打断，执行控制更新时候不许其他打断
+
         Launcher_update();
         Launcher_ctrl();
+
+        xTaskResumeAll();
         osDelay(1);
 
     }
@@ -59,15 +64,20 @@ bool LauncherInit(void) {
         DJIMotorRegister(MODULE_TIGGER_MOTOR_2006,CAN_BUS_2,DJI_M2006,1,100);
         PIDInit(&tigger_2006_angle, TRIGGER_ANGLE_PID_KP, TRIGGER_ANGLE_PID_KI, TRIGGER_ANGLE_PID_KD, TRIGGER_ANGLE_PID_MAX_OUT, TRIGGER_ANGLE_PID_MAX_IOUT);
         PIDInit(&tigger_2006_current, TRIGGER_CURRENT_PID_KP, TRIGGER_CURRENT_PID_KI, TRIGGER_CURRENT_PID_KD, TRIGGER_CURRENT_PID_MAX_OUT, TRIGGER_CURRENT_PID_MAX_IOUT);
+
+        launcher.tigger.tigger_give_current = &dji_motor_output[MODULE_TIGGER_MOTOR_2006];
+        launcher.tigger.tigger_motor_measure = &dji_motor_measure[MODULE_TIGGER_MOTOR_2006];
     }//拨盘2006电机注册
 
-    
+
     return true;
 }
 
-void Launcher_ctrl(void) {
-        
+static void Launcher_ctrl(void) {
+
     if(robot_ctrl.shoot_state == SHOOT_OFF) {
+        *launcher.tigger.tigger_give_current = 0;
+        launcher.tigger.tigger_target_speed = 0;
         return;
     }
 
@@ -84,7 +94,7 @@ void Launcher_ctrl(void) {
 }
 
 
-void Launcher_update(void) {
+static void Launcher_update(void) {
 
 }
 
