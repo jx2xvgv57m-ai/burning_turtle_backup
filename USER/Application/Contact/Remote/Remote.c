@@ -6,6 +6,7 @@
 #include <stdbool.h>
 #include "bsp_uart.h"
 #include "cmsis_os.h"
+#include "detect.h"
 #include "Module.h"
 #include "remote_type.h"
 #include "system_task.h"
@@ -14,9 +15,10 @@
 /*********************************************************************************************************
 *                                              内部函数声明
 *****************************************************************************************************/
-bool Remote_Init(void);
-void Remote_choose(void);
-void Remote_update(void);
+static bool Remote_Init(void);
+static void Remote_choose(void);
+static void Remote_update(void);
+static void FS_16_Update(void);
 /*********************************************************************************************************
 *                                              外部变量
 *********************************************************************************************************/
@@ -37,7 +39,7 @@ void RemoteTask(void const *argument) {
 }
 
 
-bool Remote_Init() {
+static bool Remote_Init() {
     // 初始化遥控器相关的设置
     RemoteInit(MODULE_REMOTE_MAIN, UART_PORT_5, 100000);
     
@@ -46,21 +48,51 @@ bool Remote_Init() {
 }
 
 
-void Remote_choose() {
+static void Remote_choose() {
 
 }
 
-void Remote_update() {
-
+static void Remote_update() {
+    FS_16_Update();
 }
 
 /**
  * @brief 更新 FS16 遥控器的状态
  * @note 
  */
-void FS_16_Update(void) {
-    //地盘和云台的部分控制模式
-    switch (remote_fs16.switch_extra_right)
+static void FS_16_Update(void) {
+    Remote_Fs16 remote_snapshot;
+    bool remote_offline;
+
+    /* 接收中断会更新 remote_fs16，检查、复位和快照需在同一短临界区完成。 */
+    taskENTER_CRITICAL();
+    remote_offline = detect_list[MODULE_REMOTE_MAIN].status != DETECT_ONLINE ||
+                     remote_fs16.frame_lost || remote_fs16.failsafe;
+    if (remote_offline) {
+        /* 未指定的通道和状态位全部清零；拨杆上位枚举值为 1，不是 0。 */
+        remote_fs16 = (Remote_Fs16){
+            .switch_left = REMOTE_SWITCH_UP,
+            .switch_right = REMOTE_SWITCH_UP,
+            .switch_extra_left = REMOTE_SWITCH_UP,
+            .switch_extra_right = REMOTE_SWITCH_UP
+        };
+    }
+    remote_snapshot = remote_fs16;
+    taskEXIT_CRITICAL();
+
+    if (remote_offline) {
+        robot_ctrl.shoot_state = SHOOT_OFF;
+        robot_ctrl.gimbal_mode = GIMBAL_RELAX;
+        robot_ctrl.chassis_mode = CHASSIS_MODE_RELAX;
+        robot_ctrl.vx = 0;
+        robot_ctrl.vy = 0;
+        robot_ctrl.wz = 0;
+
+        return;
+    }
+
+    //底盘和云台的部分控制模式
+    switch (remote_snapshot.switch_extra_right)
     {
     case REMOTE_SWITCH_UP:
         robot_ctrl.shoot_state = SHOOT_OFF;
@@ -90,7 +122,7 @@ void FS_16_Update(void) {
     * @note 由右边拨杆确定视觉开关，下拨进入视觉模式
     */
     if (robot_ctrl.gimbal_mode == GIMBAL_ACTIVE){
-        switch (remote_fs16.switch_right)
+        switch (remote_snapshot.switch_right)
         {
             case REMOTE_SWITCH_UP:
                 robot_ctrl.gimbal_mode = GIMBAL_ACTIVE;
@@ -108,13 +140,13 @@ void FS_16_Update(void) {
     /**
     * @brief 发射机构的控制部分
     */
-        switch (remote_fs16.switch_left){
+        switch (remote_snapshot.switch_left){
             case REMOTE_SWITCH_UP:
                 robot_ctrl.shoot_state = SHOOT_OFF;
                 break;
 
             case REMOTE_SWITCH_DOWN:
-                switch (remote_fs16.switch_extra_left) {
+                switch (remote_snapshot.switch_extra_left) {
                     case REMOTE_SWITCH_UP:
                         robot_ctrl.shoot_state = SHOOT_IDLE;
                         break;
