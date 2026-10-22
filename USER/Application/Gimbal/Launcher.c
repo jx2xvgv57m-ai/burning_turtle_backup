@@ -1,7 +1,7 @@
 /**
  * @author hjr on 2026/6/9.
  * @author sanyue on 2026/10/19
- * @note 
+ * @note 感谢无敌的hjr大佬提供的思路，抄袭了她的代码，使我仅用3天就完成了发射机构的代码
  */
 
 /*********************************************************************************************************
@@ -26,10 +26,12 @@ static void Launcher_ctrl(void);                //发射机构控制
 static void Shoot_Heat_Fsm_Update(void);        //热量检测状态机
 static void Shoot_Block_Fsm_Update(void);       //发射机构堵转状态机
 static void Trigger_Control(void);              //拨盘控制
+static void Shoot_Main_Fsm_Update(void);        //发射主状态机
 static void Shoot_Bullet_Speed_Control(void);   //发射速度控制
 static void Friction_Wheel_Control(void);       //摩擦轮控制
 static void Shoot_Disable(void);                //发射机构关闭
 static void Shoot_Heat_Control(void);           //热量控制系统
+static bool Shoot_Single_Is_Finish(void);       //判断单发是否完成
 /*********************************************************************************************************
 *                                              外部变量
 *********************************************************************************************************/
@@ -51,7 +53,8 @@ static fp32 last_bullet_speed = 0.0f;
 static uint8_t overspeed_count = 0; //超射速的次数
 static uint8_t lowspeed_count = 0; //低射速的次数
 
-static bool heat_stop = 0;
+static bool heat_stop = false; //热量控制标志位
+static bool shoot_single_add = false; //单发拨盘加ecd完成标志位
 
 void LauncherTask(void const *argument) {
     (void)argument;
@@ -78,7 +81,7 @@ static void Launcher_ctrl(void) {
 
      Shoot_Heat_Control();
 
-    //Shoot_Main_Fsm_Update();    //发射主状态机
+    Shoot_Main_Fsm_Update();    //发射主状态机
 
     Shoot_Block_Fsm_Update();   //堵转状态机
 
@@ -185,17 +188,26 @@ static void Trigger_Control(void){
     //正常控制
     switch (robot_ctrl.shoot_state) {
         case SHOOT_OFF:
-            //todo 关闭模式，拨盘不转
             *launcher.tigger.tigger_give_current = 0;
             launcher.tigger.tigger_target_speed = 0;
+            launcher.tigger.tigger_target_ecd = launcher.tigger.tigger_motor_measure->total_ecd;
             break;
 
         case SHOOT_IDLE:
             *launcher.tigger.tigger_give_current = 0;
+            launcher.tigger.tigger_target_speed = 0;
+            launcher.tigger.tigger_target_ecd = launcher.tigger.tigger_motor_measure->total_ecd;
             break;
 
         case SHOOT_SINGLE: {
-            //单发模式，拨盘转动一定角度
+            // 单发模式，拨盘转动一定角度
+            launcher.tigger.tigger_target_speed = PIDCalculate(&launcher.tigger.tigger_2006_angle, 
+                                                        launcher.tigger.tigger_motor_measure->total_ecd, 
+                                                        launcher.tigger.tigger_target_ecd);
+            
+            *launcher.tigger.tigger_give_current = PIDCalculate(&launcher.tigger.tigger_2006_current, 
+                                                                launcher.tigger.tigger_motor_measure->speed_rpm, 
+                                                                launcher.tigger.tigger_target_speed);
             break;
         }
         case SHOOT_CONTINUE:
@@ -207,6 +219,57 @@ static void Trigger_Control(void){
             break;
     }
 }
+
+
+static void Shoot_Main_Fsm_Update(void){
+    if (robot_ctrl.shoot_state == SHOOT_OFF) {
+        launcher.friction_wheel_mode = Friction_OFF;
+        return;
+    }
+
+    if (heat_stop) {
+        //热量锁定
+        launcher.friction_wheel_mode = Friction_OFF;
+        launcher.tigger.tigger_target_ecd = launcher.tigger.tigger_motor_measure->total_ecd;
+        return;
+    }
+
+    switch (robot_ctrl.shoot_state) {
+        case SHOOT_OFF:
+            launcher.friction_wheel_mode = Friction_OFF;
+            break;
+
+        case SHOOT_IDLE:
+            //空闲模式，摩擦轮开启
+            launcher.tigger.tigger_target_ecd = launcher.tigger.tigger_motor_measure->total_ecd;
+            launcher.friction_wheel_mode = Friction_ON;
+            break;
+
+        case SHOOT_SINGLE:
+        //单发模式，摩擦轮开启，拨盘转动一定角度
+            if (launcher.friction_wheel_mode == Friction_OFF) {
+                launcher.friction_wheel_mode = Friction_ON;
+            }
+            if (!shoot_single_add) {
+                launcher.tigger.tigger_target_ecd = launcher.tigger.tigger_motor_measure->total_ecd + DEGREE_45_TO_ENCODER;
+                shoot_single_add = true;
+            }
+
+            if (Shoot_Single_Is_Finish()) {
+                robot_ctrl.shoot_state = SHOOT_IDLE;
+                shoot_single_add = false;
+            }
+            break;
+
+        case SHOOT_CONTINUE:
+            launcher.friction_wheel_mode = Friction_ON;
+            break;
+
+        default:
+            break;
+    }
+}
+
 
 /**
  * @brief 摩擦轮控制
@@ -267,18 +330,18 @@ static void Shoot_Bullet_Speed_Control(void)
  * @brief 堵转状态机更新
  */
 static void Shoot_Block_Fsm_Update(void) {
-    // if(launcher.friction_wheel_mode == Friction_OFF)
-    // {
-    //     launcher.block_state = BLOCK_NONE;
-    //     block_time = 0;
-    //     reverse_time = 0;
-    //     return;
-    // }
+    if(launcher.friction_wheel_mode == Friction_OFF)
+    {
+        launcher.block_state = BLOCK_NONE;
+        block_time = 0;
+        reverse_time = 0;
+        return;
+    }
 
     switch (launcher.block_state) {
         case BLOCK_NONE:
             //电流大于某阈值，进入堵转检查
-               BuzzerOff();//todo 调试用，记得删除
+
             if (ABS(dji_motor_measure[MODULE_TIGGER_MOTOR_2006].given_current) > BLOCK_CURRENT) {
                 launcher.block_state = BLOCK_CHECKING;
                 block_time = xTaskGetTickCount(); //记录堵转开始时间
@@ -305,7 +368,6 @@ static void Shoot_Block_Fsm_Update(void) {
             if (xTaskGetTickCount() - reverse_time >= BLOCK_REVERSE_TIME) {
                 launcher.block_state = BLOCK_NONE;//堵转处理完成，进入空闲状态
                 reverse_time = 0;
-                BuzzerOn();
             }
             break;
 
@@ -413,7 +475,7 @@ static void Shoot_Heat_Fsm_Update(void) {
 }
 
 /** 热量控制 **/
-//todo 这样的控制手段并不是很好，我们可以通过摩擦轮和拨盘的信息去合理推测热量，我在之前有做过模拟，但是需要车来验证,先按旧的方式来，不
+//todo 这样的控制手段并不是很好，我们可以通过摩擦轮和拨盘的信息去合理推测热量，我在之前有做过模拟，但是需要车来验证,先按旧的方式来，之后有时间可以做一下，这种也挺好的
 static void Shoot_Heat_Control(void) {
 
     // /* 只在比赛进行开启火控 */
@@ -434,10 +496,10 @@ static void Shoot_Heat_Control(void) {
 
     fp32 heat_remain = heat_limit - launcher.heat_detection.heat;
     if (heat_remain <= 30.0f) {
-        heat_stop = 1;
+        heat_stop = true;
     //热量恢复一段时间再发弹，这个值应该根据操作手习惯而定
     }else if (heat_stop ==1 && heat_remain>=70) {
-        heat_stop = 0;
+        heat_stop = false;
     }
 }
 
