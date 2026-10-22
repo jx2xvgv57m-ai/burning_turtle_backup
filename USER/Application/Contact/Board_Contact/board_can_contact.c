@@ -22,6 +22,7 @@ void BoardContact_Send(void);
 bool BoardContact_init_flag = false;
 
 Gimbal_DETECT_info_t Gimbal_DETECT_info;
+Chassis_ctrl_info1 chassis_ctrl_info1;
 /*********************************************************************************************************
 *                                              内部变量
 *********************************************************************************************************/

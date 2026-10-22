@@ -30,12 +30,31 @@ typedef enum
     uint8_t MINIPC_DETECT_STATE;
  }Gimbal_DETECT_info_t;
  extern Gimbal_DETECT_info_t Gimbal_DETECT_info;
+
+
+ typedef struct Chassis_ctrl_info1{
+
+    float vx;
+    float vy;
+    // uint32_t wz;
+    // uint8_t chassis_mode;
+    // uint32_t gimbal_relative_yaw;
+ }Chassis_ctrl_info1;
+ extern Chassis_ctrl_info1 chassis_ctrl_info1;
+
+  typedef struct Chassis_ctrl_info2{
+    uint16_t chassis_mode;
+    uint16_t gimbal_relative_yaw;
+    float wz;
+ }Chassis_ctrl_info2;
+ extern Chassis_ctrl_info2 chassis_ctrl_info2;
  /************************************************/
 
  
 /* 检查实际sizeof，包含对齐填充。新增类型时一起添加断言。 */
  _Static_assert(sizeof(Gimbal_DETECT_info_t) <= 8, "Gimbal_DETECT_info_t exceeds one CAN frame");
- //_Static_assert(sizeof(Chassis_info_pack1_t) <= 8, "Chassis_info_pack1_t exceeds one CAN frame");
+ _Static_assert(sizeof(Chassis_ctrl_info1) <= 8, "Chassis_ctrl_info1 exceeds one CAN frame");
+ _Static_assert(sizeof(Chassis_ctrl_info2) <= 8, "Chassis_ctrl_info2 exceeds one CAN frame");
 
 // _Static_assert(sizeof(BoardChassisFeedback) <= 8, "BoardChassisFeedback exceeds one CAN frame");
 // _Static_assert(sizeof(BoardChassisRotationFeedback) <= 8, "BoardChassisRotationFeedback exceeds one CAN frame");
