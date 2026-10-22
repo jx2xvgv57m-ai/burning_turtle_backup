@@ -99,9 +99,22 @@ static void chassis_relax_handle(void) {
     dji_motor_output[MODULE_CHASSIS_MOTOR_3508_LF] = 0;
     dji_motor_output[MODULE_CHASSIS_MOTOR_3508_RB] = 0;
     dji_motor_output[MODULE_CHASSIS_MOTOR_3508_LB] = 0;
+    return;
 }
 
 static void chassis_follow_gimbal_handle(void) {
+
+
+
+}
+
+static void chassis_spin_handle(void){
+
+}
+
+static void chassis_wheel_calculate(void){
+    //todo 需要从云台获取相对角度，计算出底盘的速度。然后再计算轮速
+    //bug 这里是有问题的。不应该用robot_ctrl.vx, robot_ctrl.vy, robot_ctrl.wz来计算轮速。是应该结合云台相对角结算的
     float motor_rpm[4];
     float max = 0.0f;
 
@@ -120,6 +133,8 @@ static void chassis_follow_gimbal_handle(void) {
             max = fabsf(motor_rpm[i]);
         }
     }
+
+    
     //等比调低
     if (max > M3508_MAX_RPM) {
         float rate = M3508_MAX_RPM / max;
@@ -138,11 +153,4 @@ static void chassis_follow_gimbal_handle(void) {
     dji_motor_output[MODULE_CHASSIS_MOTOR_3508_LB] = PIDCalculate(&motor_3508_LB,
                                                             dji_motor_measure[MODULE_CHASSIS_MOTOR_3508_LB].speed_rpm, 
                                                                     motor_rpm[3]);
-
-
 }
-
-static void chassis_spin_handle(void){
-
-}
-
