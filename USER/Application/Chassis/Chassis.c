@@ -115,23 +115,49 @@ static void chassis_relax_handle(void) {
 
 static void chassis_follow_gimbal_handle(void) {
 
+    fp32 yaw_relative_radian = -chassis.yaw.relative_angle_get * ANGLE_TO_RAD;
+    fp32 sin_yaw, cos_yaw;
+    sin_yaw = (fp32)sin(yaw_relative_radian);
+    cos_yaw = (fp32)cos(yaw_relative_radian);
 
+    //在世界坐标系下进行分解，得到在底盘坐标系下的底盘速度
+    chassis.vx = ( cos_yaw * robot_ctrl.vx + sin_yaw * robot_ctrl.vy) ;
+    chassis.vy = (-sin_yaw * robot_ctrl.vx + cos_yaw * robot_ctrl.vy) ;
+
+
+    /* 给定vw转速 */
+    chassis.vw = PIDCalculate(&chassis_follow_gimbal_pid, robot_ctrl.wz, 0.0f);
 
 }
 
 static void chassis_spin_handle(void){
+    fp32 yaw_relative_radian = -chassis.yaw.relative_angle_get * ANGLE_TO_RAD;
+    fp32 sin_yaw, cos_yaw;
+    sin_yaw = (fp32)sin(yaw_relative_radian);
+    cos_yaw = (fp32)cos(yaw_relative_radian);
 
+    //在世界坐标系下进行分解，得到在底盘坐标系下的底盘速度
+    chassis.vx = ( cos_yaw * robot_ctrl.vx + sin_yaw * robot_ctrl.vy) ;
+    chassis.vy = (-sin_yaw * robot_ctrl.vx + cos_yaw * robot_ctrl.vy) ;
+
+    /* 给定vw转速 */
+    chassis.vw = CHASSIS_SWING_SPEED;
+    // 确保变量val的值在指定的范围内，即不小于最小值min且不大于最大值max
+    VAL_LIMIT(chassis.vw, -MAX_CHASSIS_VW_SPEED, MAX_CHASSIS_VW_SPEED);
+    VAL_LIMIT(chassis.vx,-MAX_CHASSIS_VX_SPEED*(1-fabs(chassis.vw/4.4)),MAX_CHASSIS_VX_SPEED*(1-fabs(chassis.vw/4.4)));
+    VAL_LIMIT(chassis.vy,-MAX_CHASSIS_VY_SPEED*(1-fabs(chassis.vw/4.4)),MAX_CHASSIS_VY_SPEED*(1-fabs(chassis.vw/4.4)));
 }
 
+
+
 static void chassis_wheel_calculate(void){
-    //todo 需要从云台获取相对角度，计算出底盘的速度。然后再计算轮速
-    //bug 这里是有问题的。不应该用robot_ctrl.vx, robot_ctrl.vy, robot_ctrl.wz来计算轮速。是应该结合云台相对角结算的
+
     float motor_rpm[4];
     float max = 0.0f;
 
-    float vx = VAL_LIMIT(robot_ctrl.vx, -MAX_CHASSIS_VX_SPEED, MAX_CHASSIS_VX_SPEED);
-    float vy = VAL_LIMIT(robot_ctrl.vy, -MAX_CHASSIS_VY_SPEED, MAX_CHASSIS_VY_SPEED);
-    float vw = VAL_LIMIT(robot_ctrl.wz, -MAX_CHASSIS_VW_SPEED, MAX_CHASSIS_VW_SPEED);
+    float vx = VAL_LIMIT(chassis.vx, -MAX_CHASSIS_VX_SPEED, MAX_CHASSIS_VX_SPEED);
+    float vy = VAL_LIMIT(chassis.vy, -MAX_CHASSIS_VY_SPEED, MAX_CHASSIS_VY_SPEED);
+    float vw = VAL_LIMIT(chassis.vw, -MAX_CHASSIS_VW_SPEED, MAX_CHASSIS_VW_SPEED);
 
     motor_rpm[0] = (-vy + vx - vw * rotate_ratio_f) * wheel_rpm_ratio;
     motor_rpm[1] = (-vy - vx - vw * rotate_ratio_f) * wheel_rpm_ratio;
@@ -146,7 +172,8 @@ static void chassis_wheel_calculate(void){
     }
 
     
-    //等比调低
+    //超电机极限等比降低
+
     if (max > M3508_MAX_RPM) {
         float rate = M3508_MAX_RPM / max;
         for (uint8_t i = 0; i < 4; i++) motor_rpm[i] *= rate;
