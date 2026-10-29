@@ -33,12 +33,8 @@ typedef enum
 
 
  typedef struct Chassis_ctrl_info1{
-
     float vx;
     float vy;
-    // uint32_t wz;
-    // uint8_t chassis_mode;
-    // uint32_t gimbal_relative_yaw;
  }Chassis_ctrl_info1;
  extern Chassis_ctrl_info1 chassis_ctrl_info1;
 
@@ -48,6 +44,9 @@ typedef enum
     float wz;
  }Chassis_ctrl_info2;
  extern Chassis_ctrl_info2 chassis_ctrl_info2;
+
+
+ 
  /************************************************/
 
  
