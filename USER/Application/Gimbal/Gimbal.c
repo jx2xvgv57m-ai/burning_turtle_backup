@@ -52,11 +52,6 @@ void GimbalTask(void const *argument)
 void gimbal_init(void)
 {
 /***************************初始化电机***************************/
-
-
-
-
-
     {
         DM_MotorLimit limit_4340 = {
             .pos_min  = -3.14159f,
