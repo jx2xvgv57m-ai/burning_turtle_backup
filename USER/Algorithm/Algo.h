@@ -27,3 +27,7 @@
         }                             \
     } while (0)
 
+//定义 角度(度)转换到 弧度的比例
+#ifndef ANGLE_TO_RAD
+#define ANGLE_TO_RAD 0.01745329251994329576923690768489f
+#endif

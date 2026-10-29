@@ -16,7 +16,13 @@
 *********************************************************************************************************/
 typedef struct chassis_t
 {
-    
+    //@note 坐标系是车，不是世界系，robot的是世界系
+    float vx; //底盘x方向速度
+    float vy; //底盘y方向速度
+    float vw; //底盘旋转速度
+    struct {
+        float relative_angle_get; //yaw相对角度  //todo：通过can3订阅yaw电机获取yaw角度
+    } yaw;
     
 }chassis_t;
 
