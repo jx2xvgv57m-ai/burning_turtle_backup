@@ -6,6 +6,7 @@
 #include "pid.h"
 #include "system_task.h"
 #include "Algo.h"
+#include "dm_motor.h"
 /*********************************************************************************************************
 *                                              内部函数声明
 *********************************************************************************************************/
@@ -28,7 +29,8 @@ PID motor_3508_RF;
 PID motor_3508_LF;
 PID motor_3508_RB;
 PID motor_3508_LB;
-
+PID chassis_follow_gimbal_pid;
+chassis_t chassis;
 
 /*********************************************************************************************************
 *                                              函数实现
@@ -71,11 +73,20 @@ static bool chassis_init(void) {
         PIDInit(&motor_3508_LB, CHASSIS_3508_KP, CHASSIS_3508_KI, CHASSIS_3508_KD, CHASSIS_3508_MAX_OUT, CHASSIS_3508_MAX_IOUT);
     }//3508_LB电机
 
+    /*****************底盘跟随云台PID注册 ****************/
+    PIDInit(&chassis_follow_gimbal_pid, CHASSIS_FOLLOW_GIMBAL_PID_KP, 
+                                            CHASSIS_FOLLOW_GIMBAL_PID_KI, 
+                                            CHASSIS_FOLLOW_GIMBAL_PID_KD, 
+                                            CHASSIS_FOLLOW_GIMBAL_PID_MAX_OUT, 
+                                            CHASSIS_FOLLOW_GIMBAL_PID_MAX_IOUT);
 
+    /*****************注册yaw电机，只读取获取底盘相对角 ****************/
+    DMMotorRegister(MODULE_YAW_4310_ONLYREAD, CAN_BUS_3, DM_MIT, 0x02, 0x22, limit_4310);
+    /*****************返回注册状态 ****************/
     return true;
 }
 
-static void chassis_ctrl(void) {
+static void chassis_ctrl(void) {    
     switch (robot_ctrl.chassis_mode) {
         case CHASSIS_MODE_RELAX:
             chassis_relax_handle();
