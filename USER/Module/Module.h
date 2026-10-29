@@ -26,6 +26,7 @@ typedef enum Module_list
     MODULE_CHASSIS_MOTOR_3508_LB,
     MODULE_REFEREE,
     MODULE_CAP,
+    MODULE_YAW_4310_ONLYREAD,
     MODULE_BOARD_GIMBAL,  /**< 上板看门狗：下板检测上板是否在线。 */
 
     MODULE_CHASSIS_COUNT, /**< 底盘段结束位置；减去云台段及计数占位才是底盘段长度。 */
