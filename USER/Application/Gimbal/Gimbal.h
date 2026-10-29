@@ -28,9 +28,6 @@ void GimbalTask(void const *argument);
 /* 云台运行时间设置*/
 #define GIMIBAL_CONTROL_TIME_MS 2
 
-
-
-
 //临时区
 #define REMOTE_CHANNEL_MAX 660
 

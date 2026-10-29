@@ -5,7 +5,6 @@
 #include <stdbool.h>
 #include "cmsis_os.h"
 #include "detect.h"
-#include "dji_motor.h"
 #include "dm_motor.h"
 #include "pid.h"
 #include "FS_16/fs_16.h"
@@ -53,18 +52,14 @@ void gimbal_init(void)
 {
 /***************************初始化电机***************************/
     {
-        DM_MotorLimit limit_4340 = {
-            .pos_min  = -3.14159f,
-            .pos_max  =  3.14159f,
-            .vel_min  = -10.0f,
-            .vel_max  =  10.0f,
-            .torq_min = -28.0f,
-            .torq_max =  28.0f
-        };
 
         DMMotorRegister(MODULE_MOTOR_4340_TEST,CAN_BUS_2,DM_MIT,0x02,0x22,limit_4340);
         DetectRegister(MODULE_MOTOR_4340_TEST, 100);
     }//dm4340
+
+
+
+
  //TODO: 2024/6/10 因为现在只用单板调试，所以实验用腿先挂在云台上
     gimbal_init_flag = true;
 }
