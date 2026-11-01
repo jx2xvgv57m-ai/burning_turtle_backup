@@ -54,6 +54,7 @@ include_directories(Core/Inc
         USER/Module/Buzzer
         USER/Module/DJIMotor
         USER/Module/DMMotor
+        USER/Module/mini_pc
         USER/Module/remote
         USER/Module
         USER/Application
