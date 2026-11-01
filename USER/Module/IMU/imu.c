@@ -9,7 +9,7 @@
 #define IMU_CALIBRATION_MS 1000U
 #define IMU_CALIBRATION_SAMPLES 200U
 #define IMU_STILL_GYRO_MAX 0.08f
-#define IMU_STILL_GYRO_VARIANCE 0.000025f /* 标准差 0.005 rad/s。 */
+#define IMU_STILL_GYRO_VARIANCE 0.000225f /* 标准差0.015 rad/s；本板静止实测约0.008~0.011。 */
 #define IMU_STILL_ACCEL_VARIANCE 0.01f    /* 标准差 0.1 m/s^2。 */
 
 volatile IMU_Data imu_bmi088;
