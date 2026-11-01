@@ -19,10 +19,16 @@
 #include "remote_type.h"
 #include "imu_task.h"
 #include "imu.h"
+#include "mini_pc.h"
 /*********************************************************************************************************
 *                                              外部变量
 *********************************************************************************************************/
 robot_ctrl_t robot_ctrl;
+MiniPC_SendData mini_pc_send;
+/* 调试观察：IMU是否就绪、最近一次USB发送结果、USB已接受的发送次数。 */
+volatile IMU_Status mini_pc_imu_status = IMU_STATUS_NOT_READY;
+volatile MiniPC_Status mini_pc_tx_status = MINI_PC_STATUS_NOT_READY;
+volatile uint32_t mini_pc_tx_count;
 /*********************************************************************************************************
 *                                              内部变量
 *********************************************************************************************************/
@@ -40,13 +46,29 @@ void SystemTask(void const *argument) {
     (void)argument;
     //等待控制任务完成初始化
     system_init();
-
-
-
     for (;;) {
         DJIMotorTransmit();  // dji所有电机计算完后，每周期调用一次
         DMMotorTransmit();   // DM所有电机计算完后，每周期调用一次
         DetectCheck();       //设备在线检测
+
+        IMU_Data sample;
+        mini_pc_imu_status = IMURead(&sample);
+        if (mini_pc_imu_status == IMU_STATUS_OK)
+        {
+            /* 先取得完整姿态快照，再填充所有姿态字段，最后发送。 */
+            mini_pc_send.pitch = sample.pitch;
+            mini_pc_send.yaw = sample.yaw;
+            mini_pc_send.roll = sample.roll;
+            for (unsigned i = 0; i < 4; ++i)
+            {
+                mini_pc_send.quaternion[i] = sample.quaternion[i];
+            }
+            mini_pc_tx_status = MiniPCTransmit(&mini_pc_send);
+            if (mini_pc_tx_status == MINI_PC_STATUS_OK)
+            {
+                ++mini_pc_tx_count;
+            }
+        }
         osDelay(1);
     }
 }
@@ -106,20 +128,21 @@ void RTOS_Register(void) {
 void system_init(void) {
 
 #ifdef GIMBAL_BOARD
+    MiniPCInit(MODULE_MINIPC, 100);
     while (!gimbal_init_flag || !BoardContact_init_flag || !launcher_init_flag)
 #endif
 #ifdef CHASSIS_BOARD
-        RefereeRegister(MODULE_REFEREE, UART_PORT_1, 115200);
-        while (!chassis_init_flag || !BoardContact_init_flag || !launcher_init_flag)
+    RefereeRegister(MODULE_REFEREE, UART_PORT_1, 115200);
+    while (!chassis_init_flag || !BoardContact_init_flag || !launcher_init_flag)
 #endif
-        {
-            osDelay(5);
-        }
+    {
+        osDelay(5);
+    }
+
     RefereeInit();
     DJIMotorInit();
     DMMotorInit();
     BoardContactInit(100);
-    IMUCalibrate();
     robot_ctrl.gimbal_mode = GIMBAL_RELAX;
     robot_ctrl.chassis_mode = CHASSIS_MODE_RELAX;
     robot_ctrl.vx = 0.0f;
