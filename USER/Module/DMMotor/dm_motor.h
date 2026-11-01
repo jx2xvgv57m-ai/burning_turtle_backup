@@ -103,26 +103,12 @@ CAN_Status DMMotorTransmit(void);
  */
 CAN_Status DMMotorSendCommand(ModuleIndex index, DM_MotorCommand command);
 
+/** @brief 4340电机量程限制，单位rad、rad/s、N*m。 */
+extern const DM_MotorLimit limit_4340;
+/** @brief 4310电机量程限制，单位rad、rad/s、N*m。 */
+extern const DM_MotorLimit limit_4310;
+
 #ifdef __cplusplus
 }
 #endif
 #endif
-
-/** @brief 4340电机量程限制，单位rad、rad/s、N*m。 */
-        const DM_MotorLimit limit_4340 = {
-            .pos_min  = -3.14159f,
-            .pos_max  =  3.14159f,
-            .vel_min  = -10.0f,
-            .vel_max  =  10.0f,
-            .torq_min = -28.0f,
-            .torq_max =  28.0f
-        };
-/** @brief 4310电机量程限制，单位rad、rad/s、N*m。 */
-        const DM_MotorLimit limit_4310 = {
-            .pos_min  = -12.5f,
-            .pos_max  =  12.5f,
-            .vel_min  = -30.0f,
-            .vel_max  =  30.0f,
-            .torq_min = -10.0f,
-            .torq_max =  10.0f
-        };     

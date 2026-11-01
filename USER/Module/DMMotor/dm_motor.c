@@ -6,6 +6,24 @@
 volatile DM_MotorMeasure dm_motor_measure[DM_MOTOR_MAX_COUNT];
 DM_MotorOutput dm_motor_output[DM_MOTOR_MAX_COUNT];
 
+const DM_MotorLimit limit_4340 = {
+    .pos_min = -3.14159f,
+    .pos_max = 3.14159f,
+    .vel_min = -10.0f,
+    .vel_max = 10.0f,
+    .torq_min = -28.0f,
+    .torq_max = 28.0f
+};
+const DM_MotorLimit limit_4310 = {
+    .pos_min = -12.5f,
+    .pos_max = 12.5f,
+    .vel_min = -30.0f,
+    .vel_max = 30.0f,
+    .torq_min = -10.0f,
+    .torq_max = 10.0f
+};
+
+
 static struct
 {
     CAN_Bus bus;
