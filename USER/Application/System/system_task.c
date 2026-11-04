@@ -42,6 +42,7 @@ void system_init(void);
 
 
 
+
 void SystemTask(void const *argument) {
     (void)argument;
     //等待控制任务完成初始化
@@ -51,24 +52,8 @@ void SystemTask(void const *argument) {
         DMMotorTransmit();   // DM所有电机计算完后，每周期调用一次
         DetectCheck();       //设备在线检测
 
-        IMU_Data sample;
-        mini_pc_imu_status = IMURead(&sample);
-        if (mini_pc_imu_status == IMU_STATUS_OK)
-        {
-            /* 先取得完整姿态快照，再填充所有姿态字段，最后发送。 */
-            mini_pc_send.pitch = sample.pitch;
-            mini_pc_send.yaw = sample.yaw;
-            mini_pc_send.roll = sample.roll;
-            for (unsigned i = 0; i < 4; ++i)
-            {
-                mini_pc_send.quaternion[i] = sample.quaternion[i];
-            }
-            mini_pc_tx_status = MiniPCTransmit(&mini_pc_send);
-            if (mini_pc_tx_status == MINI_PC_STATUS_OK)
-            {
-                ++mini_pc_tx_count;
-            }
-        }
+
+
         osDelay(1);
     }
 }
