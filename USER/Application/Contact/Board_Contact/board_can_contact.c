@@ -9,12 +9,17 @@
 #include "board_protocol.h"
 #include "cmsis_os.h"
 #include "FS_16/fs_16.h"
+#include "detect.h"
 /*********************************************************************************************************
 *                                              内部函数声明
 *********************************************************************************************************/
 bool BoardContact_init(void);
 void BoardContact_Send(void);
-
+void Gimbal_send_message_update(void);//todo: 2024/6/10 还没更新，记得写这个函数
+void Gimbal_recive_message_update(void);//todo: 2024/6/10 还没更新，记得写这个函数
+void Chassis_send_message_update(void);//todo: 2024/6/10 还没更新，记得写这个函数
+void Chassis_recive_message_update(void);//todo: 2024/6/10 还没更新，记得写这个函数
+void message_update(void);
 
 /*********************************************************************************************************
 *                                              外部变量
@@ -23,13 +28,14 @@ bool BoardContact_init_flag = false;
 
 Gimbal_DETECT_info_t Gimbal_DETECT_info;
 Chassis_ctrl_info1 chassis_ctrl_info1;
+Chassis_ctrl_info2 chassis_ctrl_info2;
 /*********************************************************************************************************
 *                                              内部变量
 *********************************************************************************************************/
-BoardContactPacket board_contact_packet;
 BoardContactPacket board_contact_packet1;
 BoardContactPacket board_contact_packet2;
-
+BoardContactPacket board_contact_packet3;
+BoardContactPacket board_contact_packet4;
 /*********************************************************************************************************
 *                                              函数实现
 *********************************************************************************************************/
@@ -39,22 +45,31 @@ void BoardContactTask(void const *argument) {
     for (;;) {
         // 这里可以添加板间通信的处理逻辑
         BoardContact_Send();
-        osDelay(10); // 延迟以避免占用过多CPU资源
+        osDelay(1); 
     }
 }
 bool BoardContact_init() {
     /*****************************************
-     * @brief 云台通信协议包
+     * @brief 云台给底盘的通信协议包
      *****************************************/
     board_contact_packet1 = (BoardContactPacket){
         .bus = CAN_BUS_3,
-        .id = GIMBAL_DETEDCT_ID,
+        .id = CHASSIS_INFO_1_ID,
+        .sender = SENDER_GIMBAL,
+        .data =  &chassis_ctrl_info1,
+        .length = sizeof(Gimbal_DETECT_info)
+      };//云台给底盘控制信息包1
+    BoardContactRegister(&board_contact_packet1);
+   
+    board_contact_packet2 = (BoardContactPacket){
+        .bus = CAN_BUS_3,
+        .id = CHASSIS_INFO_2_ID,
         .sender = SENDER_GIMBAL,
         .data =  &Gimbal_DETECT_info,
         .length = sizeof(Gimbal_DETECT_info)
-      };//云台检测信息包
-    BoardContactRegister(&board_contact_packet1);
-   
+      };//云台给底盘控制信息包2
+    BoardContactRegister(&board_contact_packet2);
+
 
 
     return true;
@@ -62,7 +77,38 @@ bool BoardContact_init() {
 
 void BoardContact_Send() {
     // 发送板间通信数据
-
     BoardContactTransmit(&board_contact_packet1);
+    BoardContactTransmit(&board_contact_packet2);
+    #ifdef GIMBAL_BOARD
+    Gimbal_send_message_update();  //云台板发送数据
+    Gimbal_recive_message_update(); //云台板接收数据
+    #elif defined(CHASSIS_BOARD)
+    Chassis_send_message_update();  //云台板发送数据
+    Chassis_recive_message_update(); //云台板接收数据
+    #endif
+}
+
+
+void Gimbal_send_message_update(void){
+    Gimbal_DETECT_info.DOWN_PITCH_DETECT_STATE = detect_list[MODULE_GIMBAL_DOWN_PITCH].status;
+    Gimbal_DETECT_info.UP_PITCH_DETECT_STATE   = detect_list[MODULE_GIMBAL_UP_PITCH].status;
+    Gimbal_DETECT_info.YAW_DETECT_STATE        = detect_list[MODULE_GIMBAL_YAW].status;
+    Gimbal_DETECT_info.LAUNCHER_L_DETECT_STATE = detect_list[MODULE_LAUNCHER_MOTOR_3508_L].status;
+    Gimbal_DETECT_info.LAUNCHER_R_DETECT_STATE = detect_list[MODULE_LAUNCHER_MOTOR_3508_R].status;
+    Gimbal_DETECT_info.LAUNCHER_M_DETECT_STATE = detect_list[MODULE_LAUNCHER_MOTOR_3508_M].status;
+    Gimbal_DETECT_info.REMOTE                  = detect_list[MODULE_REMOTE_MAIN].status;
+    Gimbal_DETECT_info.MINIPC_DETECT_STATE     = detect_list[MODULE_MINIPC].status;
+}
+void Gimbal_recive_message_update(void){
 
 }
+
+void Chassis_send_message_update(void){
+
+}   
+
+void Chassis_recive_message_update(void){
+
+}
+
+
