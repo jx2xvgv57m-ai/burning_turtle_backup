@@ -2,6 +2,9 @@
  * @file board_protocol.h
  * @author sanyue
  * @warning 一定要静态检查_Static_assert！！！，小心超数据啊
+ * @note 我其实认为这样去写其实还不是不够封装，因为传数据不能去直接传指针，而且受限于结构体大小，所以我只能采用自己注册包的方式去传数据
+         但是这样就是传数据就要注册数据包，去设计包结构（或许这点并没有什么问题），然后要在变量更新函数把数据传回去，很不简洁，不是很优雅，但本人
+         才疏学浅，只能留下这个问题，看看以后自己会不会去改或者交由后人去完善了。   
  */
 
 #pragma once
@@ -13,6 +16,9 @@
 typedef enum
 {
     GIMBAL_DETEDCT_ID = 0x080,
+    CHASSIS_INFO_1_ID = 0x081,
+    CHASSIS_INFO_2_ID = 0x082,
+
 } BoardContactId;
 
 
@@ -24,13 +30,16 @@ typedef enum
  ************************************************/
  typedef enum { GIMBAL_DETECT_OFFLINE = 0, GIMBAL_DETECT_ONLINE = 1 } gimbal_Detect_State;    //TODO: 2024/6/10 这里可以添加更多的检测状态
  typedef struct{
-    uint8_t PITCH_DETECT_STATE;
-    uint8_t YAW_DETECT_STATE;
-    uint8_t LAUNCHER_DETECT_STATE;
-    uint8_t MINIPC_DETECT_STATE;
+    unsigned char DOWN_PITCH_DETECT_STATE : 1;
+    unsigned char UP_PITCH_DETECT_STATE   : 1;
+    unsigned char YAW_DETECT_STATE        : 1;
+    unsigned char LAUNCHER_L_DETECT_STATE : 1;
+    unsigned char LAUNCHER_R_DETECT_STATE : 1;
+    unsigned char LAUNCHER_M_DETECT_STATE : 1;
+    unsigned char REMOTE                  : 1;
+    unsigned char MINIPC_DETECT_STATE     : 1;  
  }Gimbal_DETECT_info_t;
  extern Gimbal_DETECT_info_t Gimbal_DETECT_info;
-
 
  typedef struct Chassis_ctrl_info1{
     float vx;
