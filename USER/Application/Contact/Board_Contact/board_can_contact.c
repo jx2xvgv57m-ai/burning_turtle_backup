@@ -26,6 +26,8 @@ void message_update(void);
 *********************************************************************************************************/
 bool BoardContact_init_flag = false;
 
+extern robot_ctrl_t robot_ctrl; 
+
 Gimbal_DETECT_info_t Gimbal_DETECT_info;
 Chassis_ctrl_info1 chassis_ctrl_info1;
 Chassis_ctrl_info2 chassis_ctrl_info2;
@@ -54,21 +56,30 @@ bool BoardContact_init() {
      *****************************************/
     board_contact_packet1 = (BoardContactPacket){
         .bus = CAN_BUS_3,
-        .id = CHASSIS_INFO_1_ID,
-        .sender = SENDER_GIMBAL,
-        .data =  &chassis_ctrl_info1,
-        .length = sizeof(Gimbal_DETECT_info)
-      };//云台给底盘控制信息包1
-    BoardContactRegister(&board_contact_packet1);
-   
-    board_contact_packet2 = (BoardContactPacket){
-        .bus = CAN_BUS_3,
-        .id = CHASSIS_INFO_2_ID,
+        .id = GIMBAL_DETEDCT_ID,
         .sender = SENDER_GIMBAL,
         .data =  &Gimbal_DETECT_info,
         .length = sizeof(Gimbal_DETECT_info)
-      };//云台给底盘控制信息包2
+      };//云台给底盘看门狗信息包
+    BoardContactRegister(&board_contact_packet1);
+
+    board_contact_packet2 = (BoardContactPacket){
+        .bus = CAN_BUS_3,
+        .id = CHASSIS_INFO_1_ID,
+        .sender = SENDER_GIMBAL,
+        .data =  &chassis_ctrl_info1,
+        .length = sizeof(chassis_ctrl_info1)
+      };//云台给底盘控制信息包1
     BoardContactRegister(&board_contact_packet2);
+   
+    board_contact_packet3 = (BoardContactPacket){
+        .bus = CAN_BUS_3,
+        .id = CHASSIS_INFO_2_ID,
+        .sender = SENDER_GIMBAL,
+        .data =  &chassis_ctrl_info2,
+        .length = sizeof(chassis_ctrl_info2)
+      };//云台给底盘控制信息包2
+    BoardContactRegister(&board_contact_packet3);
 
 
 
@@ -76,9 +87,6 @@ bool BoardContact_init() {
 }
 
 void BoardContact_Send() {
-    // 发送板间通信数据
-    BoardContactTransmit(&board_contact_packet1);
-    BoardContactTransmit(&board_contact_packet2);
     #ifdef GIMBAL_BOARD
     Gimbal_send_message_update();  //云台板发送数据
     Gimbal_recive_message_update(); //云台板接收数据
@@ -86,10 +94,16 @@ void BoardContact_Send() {
     Chassis_send_message_update();  //云台板发送数据
     Chassis_recive_message_update(); //云台板接收数据
     #endif
+
+    // 发送板间通信数据
+    BoardContactTransmit(&board_contact_packet1);
+    BoardContactTransmit(&board_contact_packet2);
+    BoardContactTransmit(&board_contact_packet3);
 }
 
 
 void Gimbal_send_message_update(void){
+    /*********** 云台设备状态填充发送消息 ***********/
     Gimbal_DETECT_info.DOWN_PITCH_DETECT_STATE = detect_list[MODULE_GIMBAL_DOWN_PITCH].status;
     Gimbal_DETECT_info.UP_PITCH_DETECT_STATE   = detect_list[MODULE_GIMBAL_UP_PITCH].status;
     Gimbal_DETECT_info.YAW_DETECT_STATE        = detect_list[MODULE_GIMBAL_YAW].status;
