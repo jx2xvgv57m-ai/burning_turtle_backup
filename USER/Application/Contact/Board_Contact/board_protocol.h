@@ -47,7 +47,7 @@ typedef enum
  }Chassis_ctrl_info1;
  extern Chassis_ctrl_info1 chassis_ctrl_info1;
 
-  typedef struct Chassis_ctrl_info2{
+typedef struct Chassis_ctrl_info2{
     uint16_t chassis_mode;
     uint16_t gimbal_relative_yaw;
     float vw;
