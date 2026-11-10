@@ -86,7 +86,7 @@ static void FS_16_Update(void) {
         robot_ctrl.chassis_mode = CHASSIS_MODE_RELAX;
         robot_ctrl.vx = 0;
         robot_ctrl.vy = 0;
-        robot_ctrl.wz = 0;
+        robot_ctrl.vw = 0;
 
         return;
     }
@@ -100,7 +100,7 @@ static void FS_16_Update(void) {
         robot_ctrl.chassis_mode = CHASSIS_MODE_RELAX;
         robot_ctrl.vx = 0;
         robot_ctrl.vy = 0;
-        robot_ctrl.wz = 0;
+        robot_ctrl.vw = 0;
         return;
 
     case REMOTE_SWITCH_MIDDLE:

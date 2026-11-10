@@ -50,7 +50,7 @@ typedef enum
   typedef struct Chassis_ctrl_info2{
     uint16_t chassis_mode;
     uint16_t gimbal_relative_yaw;
-    float wz;
+    float vw;
  }Chassis_ctrl_info2;
  extern Chassis_ctrl_info2 chassis_ctrl_info2;
 

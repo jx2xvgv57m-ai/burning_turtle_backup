@@ -40,7 +40,7 @@ typedef struct robot_ctrl_t {
     //运动
     float vx;
     float vy;
-    float wz;
+    float vw;
 
     //姿态
     float gimbal_up_pitch_set;

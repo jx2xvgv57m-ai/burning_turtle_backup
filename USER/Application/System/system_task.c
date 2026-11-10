@@ -132,5 +132,5 @@ void system_init(void) {
     robot_ctrl.chassis_mode = CHASSIS_MODE_RELAX;
     robot_ctrl.vx = 0.0f;
     robot_ctrl.vy = 0.0f;
-    robot_ctrl.wz = 0.0f;
+    robot_ctrl.vw = 0.0f;
 }

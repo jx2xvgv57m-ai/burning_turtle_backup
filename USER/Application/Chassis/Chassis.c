@@ -126,7 +126,7 @@ static void chassis_follow_gimbal_handle(void) {
 
 
     /* 给定vw转速 */
-    chassis.vw = PIDCalculate(&chassis_follow_gimbal_pid, robot_ctrl.wz, 0.0f);
+    chassis.vw = PIDCalculate(&chassis_follow_gimbal_pid, robot_ctrl.vw, 0.0f);
 
 }
 
