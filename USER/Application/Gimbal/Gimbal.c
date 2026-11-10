@@ -12,7 +12,7 @@
 /*********************************************************************************************************
 *                                              内部函数声明
 *********************************************************************************************************/
-void gimbal_init(void);
+bool gimbal_init(void);
 void gimbal_ctrl(void);
 
 
@@ -37,7 +37,7 @@ PID motor_3508;
 void GimbalTask(void const *argument)
 {
     (void)argument;
-    gimbal_init();
+    gimbal_init_flag =  gimbal_init();
     osDelay(100);
 
     for (;;)
@@ -48,7 +48,7 @@ void GimbalTask(void const *argument)
 }
 
 
-void gimbal_init(void)
+bool gimbal_init(void)
 {
 /***************************初始化电机***************************/
 
@@ -59,7 +59,6 @@ void gimbal_init(void)
     }//dm4340腿电机
 
     {
-        
         DMMotorRegister(MODULE_GIMBAL_YAW,CAN_BUS_2,DM_MIT,0x02,0x22,limit_4310);
         DetectRegister(MODULE_GIMBAL_YAW, 100);
     }//dm4310云台yaw电机
@@ -75,11 +74,9 @@ void gimbal_init(void)
     }//dm4310云台上pitch电机
 
 
-
-
-
- //TODO: 2024/6/10 因为现在只用单板调试，所以实验用腿先挂在云台上
-    gimbal_init_flag = true;
+    //TODO: 2024/6/10 因为现在只用单板调试，所以实验用腿先挂在云台上
+    
+    return true;
 }
 
 float target_position;
