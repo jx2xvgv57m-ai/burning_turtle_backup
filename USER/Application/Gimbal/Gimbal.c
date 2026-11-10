@@ -74,6 +74,7 @@ bool gimbal_init(void)
     }//dm4310云台上pitch电机
 
 
+   
     //TODO: 2024/6/10 因为现在只用单板调试，所以实验用腿先挂在云台上
     
     return true;
