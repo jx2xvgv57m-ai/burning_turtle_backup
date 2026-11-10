@@ -112,8 +112,19 @@ void Gimbal_send_message_update(void){
     Gimbal_DETECT_info.LAUNCHER_M_DETECT_STATE = detect_list[MODULE_LAUNCHER_MOTOR_3508_M].status;
     Gimbal_DETECT_info.REMOTE                  = detect_list[MODULE_REMOTE_MAIN].status;
     Gimbal_DETECT_info.MINIPC_DETECT_STATE     = detect_list[MODULE_MINIPC].status;
+    
+    /*********** 底盘控制信息填充发送消息 ***********/
+    chassis_ctrl_info1.vx = robot_ctrl.vx;
+    chassis_ctrl_info1.vy = robot_ctrl.vy;
+    chassis_ctrl_info2.vw = robot_ctrl.vw;
+    chassis_ctrl_info2.chassis_mode = robot_ctrl.chassis_mode;
 }
 void Gimbal_recive_message_update(void){
+           
+
+
+
+
 
 }
 
@@ -122,7 +133,22 @@ void Chassis_send_message_update(void){
 }   
 
 void Chassis_recive_message_update(void){
+    /*********** 底盘设备状态获取消息 ***********/
+    detect_list[MODULE_GIMBAL_DOWN_PITCH].status      =  Gimbal_DETECT_info.DOWN_PITCH_DETECT_STATE;  
+    detect_list[MODULE_GIMBAL_UP_PITCH].status        =  Gimbal_DETECT_info.UP_PITCH_DETECT_STATE;    
+    detect_list[MODULE_GIMBAL_YAW].status             =  Gimbal_DETECT_info.YAW_DETECT_STATE;
+    detect_list[MODULE_LAUNCHER_MOTOR_3508_L].status  =  Gimbal_DETECT_info.LAUNCHER_L_DETECT_STATE;
+    detect_list[MODULE_LAUNCHER_MOTOR_3508_R].status  =  Gimbal_DETECT_info.LAUNCHER_R_DETECT_STATE;
+    detect_list[MODULE_LAUNCHER_MOTOR_3508_M].status  =  Gimbal_DETECT_info.LAUNCHER_M_DETECT_STATE;
+    detect_list[MODULE_REMOTE_MAIN].status            =  Gimbal_DETECT_info.REMOTE;
+    detect_list[MODULE_MINIPC].status                 =  Gimbal_DETECT_info.MINIPC_DETECT_STATE;
 
+    /*********** 底盘控制信息获取消息 ***********/
+    robot_ctrl.vx = chassis_ctrl_info1.vx;
+    robot_ctrl.vy = chassis_ctrl_info1.vy;
+    robot_ctrl.vw = chassis_ctrl_info2.vw;
+    robot_ctrl.chassis_mode = chassis_ctrl_info2.chassis_mode;
+ 
 }
 
 
