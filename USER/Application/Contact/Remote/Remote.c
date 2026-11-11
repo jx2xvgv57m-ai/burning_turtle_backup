@@ -213,5 +213,16 @@ static void FS_16_Update(void) {
                 break;
         }
 
-    //todo ；补充摇杆
+    /**
+    * @brief 底盘速度的控制部分  
+    */
+        robot_ctrl.vx = remote_snapshot.channel[CHASSIS_VX_CHANNEL] * RC_TO_VX;
+        robot_ctrl.vy = remote_snapshot.channel[CHASSIS_VY_CHANNEL] * RC_TO_VY;
+        robot_ctrl.vw = remote_snapshot.channel[CHASSIS_VW_CHANNEL] * RC_TO_VW;
+    /**
+    * @brief 云台的控制部分  
+    */
+        robot_ctrl.gimbal_up_pitch_set = remote_snapshot.channel[PITCH_CHANNEL] * RC_TO_PITCH;
+
+
 }
