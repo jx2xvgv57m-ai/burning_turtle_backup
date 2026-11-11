@@ -27,6 +27,10 @@ typedef enum {
     SHOOT_CONTINUE,   //连发状态
 }Shoot_State_e;
 
+typedef enum{
+    GIMBAL_DOWN,
+    GIMBAL_UP
+}DOWN_GIMBAL_e ;
 
 /** 
  * @brief 机器人控制结构体,所有控制指令都通过该结构体传递
@@ -44,7 +48,8 @@ typedef struct robot_ctrl_t {
 
     //姿态
     float gimbal_up_pitch_set;
-    float gimbal_down_pitch_set;
+    //float gimbal_down_pitch_set;
+    DOWN_GIMBAL_e gimbal_down_pitch_mode;
     float gimbal_yaw_set;
     
  } robot_ctrl_t;
