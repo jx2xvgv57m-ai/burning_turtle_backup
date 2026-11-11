@@ -48,8 +48,8 @@ static bool Remote_Init() {
 }
 
 
-static void Remote_choose() {
-
+static void Remote_choose() {   
+     
 }
 
 static void Remote_update() {
