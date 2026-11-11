@@ -9,6 +9,7 @@
 #include "pid.h"
 #include "FS_16/fs_16.h"
 #include "Remote.h"
+#include "dji_motor.h"
 /*********************************************************************************************************
 *                                              内部函数声明
 *********************************************************************************************************/
@@ -59,20 +60,23 @@ bool gimbal_init(void)
     }//dm4340腿电机
 
     {
-        DMMotorRegister(MODULE_GIMBAL_YAW,CAN_BUS_2,DM_MIT,0x02,0x22,limit_4310);
+        DMMotorRegister(MODULE_GIMBAL_YAW,CAN_BUS_3,DM_MIT,0x02,0x22,limit_4310);
         DetectRegister(MODULE_GIMBAL_YAW, 100);
     }//dm4310云台yaw电机
 
     {
-        DMMotorRegister(MODULE_GIMBAL_DOWN_PITCH,CAN_BUS_2,DM_MIT,0x02,0x22,limit_4310);
+        DMMotorRegister(MODULE_GIMBAL_DOWN_PITCH,CAN_BUS_2,DM_MIT,0x02,0x22,limit_4340);
         DetectRegister(MODULE_GIMBAL_DOWN_PITCH, 100);
-    }//dm4310云台下pitch电机
+    }//dm4340云台下pitch电机
 
     {
         DMMotorRegister(MODULE_GIMBAL_UP_PITCH,CAN_BUS_2,DM_MIT,0x02,0x22,limit_4310);
         DetectRegister(MODULE_GIMBAL_UP_PITCH, 100);
     }//dm4310云台上pitch电机
 
+    {
+
+    }
 
    
     //TODO: 2024/6/10 因为现在只用单板调试，所以实验用腿先挂在云台上
