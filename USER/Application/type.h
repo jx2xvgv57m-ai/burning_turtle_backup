@@ -10,7 +10,7 @@ typedef enum {
     GIMBAL_RELAX,
     GIMBAL_ACTIVE,
     GIMBAL_AUTO,
-} gimbal_e;
+} gimbalmode_e;
 
 typedef enum {
     CHASSIS_MODE_RELAX = 0,      //底盘失能模式
@@ -37,7 +37,7 @@ typedef enum{
  */
 typedef struct robot_ctrl_t {
     //模式
-    gimbal_e gimbal_mode;
+    gimbalmode_e gimbal_mode;
     ChassisMode_e chassis_mode;
     Shoot_State_e shoot_state;
     
@@ -48,7 +48,6 @@ typedef struct robot_ctrl_t {
 
     //姿态
     float gimbal_up_pitch_set;
-    //float gimbal_down_pitch_set;
     DOWN_GIMBAL_e gimbal_down_pitch_mode;
     float gimbal_yaw_set;
     
