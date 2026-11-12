@@ -4,7 +4,7 @@
 #include "system_task.h"
 #include "cmsis_os.h"
 #include "monitor.h"
-#include "Gimbal.h"
+
 #include "Chassis.h"
 #include "board_can_contact.h"
 #include "board_contact.h"
@@ -14,7 +14,7 @@
 #include "Launcher.h"
 #include "LED_Ctrl.h"
 #include "Referee.h"
-#include "Remote.h"
+
 #include "imu_task.h"
 #include "imu.h"
 #include "mini_pc.h"
