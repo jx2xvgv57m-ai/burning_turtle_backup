@@ -51,6 +51,7 @@ endif ()
 include_directories(Core/Inc
         Application/Contact/Board_Contact
         USER/Module/LED
+        
         USER/Module/Buzzer
         USER/Module/DJIMotor
         USER/Module/DMMotor
