@@ -20,6 +20,7 @@
 #include "mini_pc.h"
 // #include "log_sdk.h"
 #include "log_raw_send.h"
+#include "leg.h"
 /*********************************************************************************************************
 *                                              外部变量
 *********************************************************************************************************/
@@ -105,6 +106,10 @@ void RTOS_Register(void) {
     //底盘任务创建
     osThreadDef(chassisTask, ChassisTask, osPriorityHigh, 0, 1024);
     ChassisTaskHandle = osThreadCreate(osThread(chassisTask), NULL);
+
+    //腿式机构任务创建
+    osThreadDef(legTask, LegTask, osPriorityHigh, 0,1024 );
+    osThreadCreate(osThread(legTask), NULL);
 #endif
 
 #ifdef CHASSIS_BOARD
