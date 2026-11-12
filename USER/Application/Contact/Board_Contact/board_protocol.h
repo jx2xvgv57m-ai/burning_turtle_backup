@@ -16,8 +16,12 @@
 typedef enum
 {
     GIMBAL_DETEDCT_ID = 0x080,
-    CHASSIS_INFO_1_ID = 0x081,
-    CHASSIS_INFO_2_ID = 0x082,
+    CTRL_CHASSIS_INFO_1_ID = 0x081,
+    CTRL_CHASSIS_INFO_2_ID = 0x082,
+
+    
+    SEND_CHASSIS_INFO_1_ID = 0x090,
+    SEND_CHASSIS_INFO_2_ID = 0x091,
 
 } BoardContactId;
 

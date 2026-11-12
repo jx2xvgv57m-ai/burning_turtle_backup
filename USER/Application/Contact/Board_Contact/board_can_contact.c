@@ -65,7 +65,7 @@ bool BoardContact_init() {
 
     board_contact_packet2 = (BoardContactPacket){
         .bus = CAN_BUS_3,
-        .id = CHASSIS_INFO_1_ID,
+        .id = CTRL_CHASSIS_INFO_1_ID,
         .sender = SENDER_GIMBAL,
         .data =  &chassis_ctrl_info1,
         .length = sizeof(chassis_ctrl_info1)
@@ -74,7 +74,7 @@ bool BoardContact_init() {
    
     board_contact_packet3 = (BoardContactPacket){
         .bus = CAN_BUS_3,
-        .id = CHASSIS_INFO_2_ID,
+        .id = CTRL_CHASSIS_INFO_2_ID,
         .sender = SENDER_GIMBAL,
         .data =  &chassis_ctrl_info2,
         .length = sizeof(chassis_ctrl_info2)
