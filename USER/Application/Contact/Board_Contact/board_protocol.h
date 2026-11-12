@@ -40,8 +40,11 @@ typedef enum
     unsigned char LAUNCHER_L_DETECT_STATE : 1;
     unsigned char LAUNCHER_R_DETECT_STATE : 1;
     unsigned char LAUNCHER_M_DETECT_STATE : 1;
+    unsigned char TIGGER_DETECT_STATE     : 1;
     unsigned char REMOTE                  : 1;
     unsigned char MINIPC_DETECT_STATE     : 1;  
+
+
  }Gimbal_DETECT_info_t;
  extern Gimbal_DETECT_info_t Gimbal_DETECT_info;
 
