@@ -58,8 +58,17 @@ typedef struct Chassis_ctrl_info2{
  }Chassis_ctrl_info2;
  extern Chassis_ctrl_info2 chassis_ctrl_info2;
 
+typedef struct Chassis_send_info1{
+   uint16_t chassis_pitch_angle;           //用来做底盘pitch角度的传输
+   uint16_t shooter_barrel_cooling_value;  // 机器人射击热量每秒冷却值
+   uint16_t shooter_barrel_heat_limit;     // 机器人射击热量上限
+   uint16_t shooter_17mm_barrel_heat;      // 第1个 17mm 发射机构的枪口热量
+ }Chassis_send_info1;
 
- 
+ typedef struct Chassis_send_info2{
+   unsigned char  robot_team : 1;         //做队伍判断
+   unsigned char  gimbal_power : 1;       //做云台电源判断
+ }Chassis_send_info2;
  /************************************************/
 
  
@@ -67,9 +76,9 @@ typedef struct Chassis_ctrl_info2{
  _Static_assert(sizeof(Gimbal_DETECT_info_t) <= 8, "Gimbal_DETECT_info_t exceeds one CAN frame");
  _Static_assert(sizeof(Chassis_ctrl_info1) <= 8, "Chassis_ctrl_info1 exceeds one CAN frame");
  _Static_assert(sizeof(Chassis_ctrl_info2) <= 8, "Chassis_ctrl_info2 exceeds one CAN frame");
+ _Static_assert(sizeof(Chassis_send_info1) <= 8, "Chassis_send_info1 exceeds one CAN frame");
+ _Static_assert(sizeof(Chassis_send_info2) <= 8, "Chassis_send_info2 exceeds one CAN frame");
 
-// _Static_assert(sizeof(BoardChassisFeedback) <= 8, "BoardChassisFeedback exceeds one CAN frame");
-// _Static_assert(sizeof(BoardChassisRotationFeedback) <= 8, "BoardChassisRotationFeedback exceeds one CAN frame");
 
 
 
