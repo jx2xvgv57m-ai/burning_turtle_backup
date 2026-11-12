@@ -56,6 +56,7 @@ include_directories(Core/Inc
         USER/Module/DMMotor
         USER/Module/mini_pc
         USER/Module/remote
+        USER/Module/cap
         USER/Module
         USER/Application
         USER/Application/Chassis
@@ -72,6 +73,7 @@ include_directories(Core/Inc
         USER/Algorithm/CRC
         USER/Algorithm/PID
         USER/BSP USB_DEVICE/App
+        
         USB_DEVICE/Target
         Drivers/STM32H7xx_HAL_Driver/Inc
         Drivers/STM32H7xx_HAL_Driver/Inc/Legacy
