@@ -8,6 +8,7 @@
 *********************************************************************************************************/
 #include <stdbool.h>
 #include <fs_16.h>
+#include <Chassis.h>
 /*********************************************************************************************************
 *                                              外部变量
 *********************************************************************************************************/
@@ -28,9 +29,7 @@ void RemoteTask(void const *argument);
 #define CHASSIS_VY_CHANNEL  1//底盘左右速度通道
 #define CHASSIS_VW_CHANNEL  4//底盘旋转速度通道
 
-#define MAX_CHASSIS_VX_SPEED 3.0f
-#define MAX_CHASSIS_VY_SPEED 3.0f
-#define MAX_CHASSIS_VW_SPEED 4.5f
+
 
 #define RC_TO_VX (MAX_CHASSIS_VX_SPEED/660)
 #define RC_TO_VY (MAX_CHASSIS_VY_SPEED/660)
