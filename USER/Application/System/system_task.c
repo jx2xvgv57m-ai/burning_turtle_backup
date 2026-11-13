@@ -14,11 +14,10 @@
 #include "Launcher.h"
 #include "LED_Ctrl.h"
 #include "Referee.h"
-
+#include "Remote.h"
 #include "imu_task.h"
 #include "imu.h"
 #include "mini_pc.h"
-#include "leg.h"
 /*********************************************************************************************************
 *                                              外部变量
 *********************************************************************************************************/
@@ -103,10 +102,6 @@ void RTOS_Register(void) {
     //底盘任务创建
     osThreadDef(chassisTask, ChassisTask, osPriorityHigh, 0, 1024);
     ChassisTaskHandle = osThreadCreate(osThread(chassisTask), NULL);
-
-    //腿式机构任务创建
-    osThreadDef(legTask, LegTask, osPriorityHigh, 0,1024 );
-    osThreadCreate(osThread(legTask), NULL);
 #endif
 
 
