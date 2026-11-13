@@ -32,7 +32,7 @@ typedef enum
  * @brief Gimbal检测信息
  * @NOTE 由云台向底盘发送
  ************************************************/
- typedef enum { GIMBAL_DETECT_OFFLINE = 0, GIMBAL_DETECT_ONLINE = 1 } gimbal_Detect_State;    //TODO: 2024/6/10 这里可以添加更多的检测状态
+ typedef enum { GIMBAL_DETECT_OFFLINE = 0, GIMBAL_DETECT_ONLINE = 1 } gimbal_Detect_State;
  typedef struct{
     unsigned char DOWN_PITCH_DETECT_STATE : 1;
     unsigned char UP_PITCH_DETECT_STATE   : 1;
