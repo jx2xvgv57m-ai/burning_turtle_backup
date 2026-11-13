@@ -4,7 +4,7 @@
 #include "system_task.h"
 #include "cmsis_os.h"
 #include "monitor.h"
-
+#include "Gimbal.h"
 #include "Chassis.h"
 #include "board_can_contact.h"
 #include "board_contact.h"
