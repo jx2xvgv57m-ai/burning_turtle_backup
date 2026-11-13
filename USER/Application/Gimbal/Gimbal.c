@@ -26,10 +26,6 @@ bool gimbal_init_flag = false;
 *                                              内部变量
 *********************************************************************************************************/
 
-int rpm_6020 = 1000;
-
-PID motor_6020;
-PID motor_3508;
 
 
 /*********************************************************************************************************
@@ -84,34 +80,10 @@ bool gimbal_init(void)
     return true;
 }
 
-float target_position;
+
 void gimbal_ctrl(void)
 {
 
-    if (remote_fs16.switch_extra_right != REMOTE_SWITCH_UP && !remote_fs16.failsafe) {
-       
-        //DMMotorSendCommand(MODULE_MOTOR_4310_TEST, DM_ENABLE);
-        DMMotorSendCommand(MODULE_MOTOR_4340_TEST, DM_ENABLE);
-    }else {
-
-        //DMMotorSendCommand(MODULE_MOTOR_4310_TEST, DM_DISABLE);
-        DMMotorSendCommand(MODULE_MOTOR_4340_TEST, DM_DISABLE);
-    }
-
-
-     target_position =
-        (DM_4340_TEST_MID_POSITION) +
-         -remote_fs16.channel[SUSPENSION_CHANNEL] / (float)REMOTE_CHANNEL_MAX *
-        (DM_4340_TEST_MAX_POSITION - DM_4340_TEST_MIN_POSITION) * 0.5f;
-
-
-    dm_motor_output[MODULE_MOTOR_4340_TEST] = (DM_MotorOutput){
-        .position = target_position,    // 目标位置，rad
-        .velocity = 6.0f,               // 目标速度，rad/s
-        .kp       = 60.0f,              // 位置刚度，范围 0～500
-        .kd       = 2.1f,               // 速度阻尼，范围 0～5
-        .torque   = 0.0f                // 前馈转矩，N·m
-         };
 
 }
 

@@ -17,6 +17,7 @@
 #include "Referee.h"
 #include "system_task.h"
 #include "detect.h"
+#include "remote.h"
 /*********************************************************************************************************
 *                                              内部函数声明
 *********************************************************************************************************/
@@ -211,7 +212,7 @@ static void Trigger_Control(void){
         }
         case SHOOT_CONTINUE:
             //连发模式，拨盘持续转动
-            launcher.tigger.tigger_target_speed = TRIGGER_SPEED;
+            launcher.tigger.tigger_target_speed = remote_fs16.channel[CHASSIS_VY_CHANNEL]*200;
             *launcher.tigger.tigger_give_current = PIDCalculate(&launcher.tigger.tigger_2006_current, 
                                                                 launcher.tigger.tigger_motor_measure->speed_rpm, 
                                                                 launcher.tigger.tigger_target_speed);
