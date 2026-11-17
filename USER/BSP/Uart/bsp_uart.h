@@ -8,7 +8,7 @@
 extern "C" {
 #endif
 
-#define BSP_UART_MAX_DATA_SIZE 128U
+#define BSP_UART_MAX_DATA_SIZE 160U
 
 extern UART_HandleTypeDef huart5;
 extern DMA_HandleTypeDef hdma_uart5_rx;
