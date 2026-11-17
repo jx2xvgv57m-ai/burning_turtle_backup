@@ -34,6 +34,7 @@ typedef enum Module_list
     
     /* 共用设备：两块板都显示，新增项放在 MODULE_COUNT 前。 */
     MODULE_IMU_MAIN,      /**< DM-MC02 板载 BMI088。 */
+    MODULE_LOG,           /**< 日志发送串口，仅发送。 */
     MODULE_COUNT /**< 列表长度，自动决定模块数组容量，不是有效设备。 */
 } ModuleIndex;
 

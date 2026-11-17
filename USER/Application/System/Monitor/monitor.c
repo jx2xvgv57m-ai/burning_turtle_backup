@@ -53,6 +53,7 @@ static uint32_t        s_log_rendered = 0U; /* 已刷到 UI 的槽（仅 monitor
 const Module_DeviceMeta module_device_meta[MODULE_COUNT] =
 {
     [MODULE_IMU_MAIN]        = { MODULE_IMU_MAIN,        0U, "IMU"      },
+    [MODULE_LOG]             = { MODULE_LOG,             0U, "LOG"      },
 #ifdef GIMBAL_BOARD
     [MODULE_BOARD_CHASSIS]          = { MODULE_BOARD_CHASSIS,   0U, "下板"     },
     [MODULE_TIGGER_MOTOR_2006]      = { MODULE_TIGGER_MOTOR_2006, 0U, "Trigger 2006" },
