@@ -91,6 +91,7 @@ include_directories(Core/Inc
 include_directories(USER/BSP/Spi USER/BSP/Adc USER/Module/LCD USER/Application/System/Monitor USER/LVGL USER/LVGL/lvgl)
 include_directories(USER/Module/IMU USER/Application/IMU)
 include_directories(USER/BSP/Flash)
+include_directories(USER/Log USER/Log/log_shared)
 
 add_definitions(-DDEBUG -DUSE_PWR_LDO_SUPPLY -DUSE_HAL_DRIVER -DSTM32H723xx)
 
