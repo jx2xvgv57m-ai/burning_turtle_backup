@@ -18,6 +18,7 @@
 #include "imu_task.h"
 #include "imu.h"
 #include "mini_pc.h"
+#include "log_sdk.h"
 /*********************************************************************************************************
 *                                              外部变量
 *********************************************************************************************************/
@@ -124,6 +125,7 @@ void system_init(void) {
     }
 
     RefereeInit();
+    Log_Init();
     DJIMotorInit();
     DMMotorInit();
     BoardContactInit(100);
