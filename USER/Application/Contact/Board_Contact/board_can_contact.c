@@ -10,6 +10,7 @@
 #include "cmsis_os.h"
 #include "FS_16/fs_16.h"
 #include "detect.h"
+#include "dm_motor.h"
 /*********************************************************************************************************
 *                                              内部函数声明
 *********************************************************************************************************/
@@ -20,6 +21,7 @@ void Gimbal_recive_message_update(void);//todo: 2024/6/10 还没更新，记得�
 void Chassis_send_message_update(void);//todo: 2024/6/10 还没更新，记得写这个函数
 void Chassis_recive_message_update(void);//todo: 2024/6/10 还没更新，记得写这个函数
 void message_update(void);
+void Gimbal_raw_message_update(void);
 
 /*********************************************************************************************************
 *                                              外部变量
@@ -31,6 +33,10 @@ extern robot_ctrl_t robot_ctrl;
 Gimbal_DETECT_info_t Gimbal_DETECT_info;
 Chassis_ctrl_info1 chassis_ctrl_info1;
 Chassis_ctrl_info2 chassis_ctrl_info2;
+
+Gimbal_MotorRaw gimbal_raw_down_pitch;
+Gimbal_MotorRaw gimbal_raw_up_pitch;
+Gimbal_MotorRaw gimbal_raw_yaw;
 /*********************************************************************************************************
 *                                              内部变量
 *********************************************************************************************************/
@@ -38,6 +44,9 @@ BoardContactPacket board_contact_packet1;
 BoardContactPacket board_contact_packet2;
 BoardContactPacket board_contact_packet3;
 BoardContactPacket board_contact_packet4;
+
+BoardContactPacket board_contact_packet5;
+BoardContactPacket board_contact_packet6;
 /*********************************************************************************************************
 *                                              函数实现
 *********************************************************************************************************/
@@ -81,6 +90,32 @@ bool BoardContact_init() {
       };//云台给底盘控制信息包2
     BoardContactRegister(&board_contact_packet3);
 
+    board_contact_packet4 = (BoardContactPacket){
+        .bus = CAN_BUS_3,
+        .id = GIMBAL_RAW_DOWN_PITCH_ID,
+        .sender = SENDER_GIMBAL,
+        .data = &gimbal_raw_down_pitch,
+        .length = sizeof(Gimbal_MotorRaw)
+      };
+    BoardContactRegister(&board_contact_packet4);
+
+    board_contact_packet5 = (BoardContactPacket){
+        .bus = CAN_BUS_3,
+        .id = GIMBAL_RAW_UP_PITCH_ID,
+        .sender = SENDER_GIMBAL,
+        .data = &gimbal_raw_up_pitch,
+        .length = sizeof(Gimbal_MotorRaw)
+      };
+    BoardContactRegister(&board_contact_packet5);
+
+    board_contact_packet6 = (BoardContactPacket){
+        .bus = CAN_BUS_3,
+        .id = GIMBAL_RAW_YAW_ID,
+        .sender = SENDER_GIMBAL,
+        .data = &gimbal_raw_yaw,
+        .length = sizeof(Gimbal_MotorRaw)
+      };
+    BoardContactRegister(&board_contact_packet6);
 
 
     return true;
@@ -99,6 +134,17 @@ void BoardContact_Send() {
     BoardContactTransmit(&board_contact_packet1);
     BoardContactTransmit(&board_contact_packet2);
     BoardContactTransmit(&board_contact_packet3);
+
+#ifdef GIMBAL_BOARD
+    static uint32_t raw_tick = 0;
+    if (++raw_tick >= 100) {
+        raw_tick = 0;
+        Gimbal_raw_message_update();
+        BoardContactTransmit(&board_contact_packet4);
+        BoardContactTransmit(&board_contact_packet5);
+        BoardContactTransmit(&board_contact_packet6);
+    }
+#endif
 }
 
 
@@ -150,5 +196,30 @@ void Chassis_recive_message_update(void){
     robot_ctrl.chassis_mode = chassis_ctrl_info2.chassis_mode;
  
 }
+
+#ifdef GIMBAL_BOARD
+void Gimbal_raw_message_update(void){
+    gimbal_raw_down_pitch.p_int = dm_motor_measure[MODULE_GIMBAL_DOWN_PITCH].p_int;
+    gimbal_raw_down_pitch.v_int = dm_motor_measure[MODULE_GIMBAL_DOWN_PITCH].v_int;
+    gimbal_raw_down_pitch.mos_temp = dm_motor_measure[MODULE_GIMBAL_DOWN_PITCH].mos_temperature;
+    gimbal_raw_down_pitch.rotor_temp = dm_motor_measure[MODULE_GIMBAL_DOWN_PITCH].rotor_temperature;
+    gimbal_raw_down_pitch.state = dm_motor_measure[MODULE_GIMBAL_DOWN_PITCH].state;
+    gimbal_raw_down_pitch.reserve = 0;
+
+    gimbal_raw_up_pitch.p_int = dm_motor_measure[MODULE_GIMBAL_UP_PITCH].p_int;
+    gimbal_raw_up_pitch.v_int = dm_motor_measure[MODULE_GIMBAL_UP_PITCH].v_int;
+    gimbal_raw_up_pitch.mos_temp = dm_motor_measure[MODULE_GIMBAL_UP_PITCH].mos_temperature;
+    gimbal_raw_up_pitch.rotor_temp = dm_motor_measure[MODULE_GIMBAL_UP_PITCH].rotor_temperature;
+    gimbal_raw_up_pitch.state = dm_motor_measure[MODULE_GIMBAL_UP_PITCH].state;
+    gimbal_raw_up_pitch.reserve = 0;
+
+    gimbal_raw_yaw.p_int = dm_motor_measure[MODULE_GIMBAL_YAW].p_int;
+    gimbal_raw_yaw.v_int = dm_motor_measure[MODULE_GIMBAL_YAW].v_int;
+    gimbal_raw_yaw.mos_temp = dm_motor_measure[MODULE_GIMBAL_YAW].mos_temperature;
+    gimbal_raw_yaw.rotor_temp = dm_motor_measure[MODULE_GIMBAL_YAW].rotor_temperature;
+    gimbal_raw_yaw.state = dm_motor_measure[MODULE_GIMBAL_YAW].state;
+    gimbal_raw_yaw.reserve = 0;
+}
+#endif
 
 
