@@ -21,13 +21,13 @@ void gimbal_ctrl(void);
 *                                              外部变量
 *********************************************************************************************************/
 bool gimbal_init_flag = false;
-
+extern robot_info_t robot_info;
 /*********************************************************************************************************
 *                                              内部变量
 *********************************************************************************************************/
 
 int rpm_6020 = 1000;
-
+gimbal_t gimbal;
 PID motor_6020;
 PID motor_3508;
 
@@ -57,28 +57,45 @@ bool gimbal_init(void)
     {
         DMMotorRegister(MODULE_MOTOR_4340_TEST,CAN_BUS_2,DM_MIT,0x02,0x22,limit_4340);
         DetectRegister(MODULE_MOTOR_4340_TEST, 100);
+
     }//dm4340腿电机
 
     {
-        DMMotorRegister(MODULE_GIMBAL_YAW,CAN_BUS_3,DM_MIT,0x02,0x22,limit_4310);
+        DMMotorRegister(MODULE_GIMBAL_YAW,CAN_BUS_3,DM_MIT,0x03,0x23,limit_4310);
         DetectRegister(MODULE_GIMBAL_YAW, 100);
+
+        gimbal.yaw.motor_measure = &dm_motor_measure[MODULE_GIMBAL_YAW];  
     }//dm4310云台yaw电机
 
     {
-        DMMotorRegister(MODULE_GIMBAL_DOWN_PITCH,CAN_BUS_2,DM_MIT,0x02,0x22,limit_4340);
+        DMMotorRegister(MODULE_GIMBAL_DOWN_PITCH,CAN_BUS_2,DM_MIT,0x04,0x24,limit_4340);
         DetectRegister(MODULE_GIMBAL_DOWN_PITCH, 100);
+
+        gimbal.pitch.down_pitch.motor_measure = &dm_motor_measure[MODULE_GIMBAL_DOWN_PITCH];
     }//dm4340云台下pitch电机
 
     {
-        DMMotorRegister(MODULE_GIMBAL_UP_PITCH,CAN_BUS_2,DM_MIT,0x02,0x22,limit_4310);
+        DMMotorRegister(MODULE_GIMBAL_UP_PITCH,CAN_BUS_2,DM_MIT,0x05,0x25,limit_4310);
         DetectRegister(MODULE_GIMBAL_UP_PITCH, 100);
+
+        gimbal.pitch.up_pitch.motor_measure = &dm_motor_measure[MODULE_GIMBAL_UP_PITCH];
     }//dm4310云台上pitch电机
 
     {
+        gimbal.yaw.relative_angle_get = &gimbal.yaw.motor_measure->position; 
+        gimbal.pitch.up_pitch.relative_angle_get = &gimbal.pitch.up_pitch.motor_measure->position;
+        gimbal.pitch.down_pitch.relative_angle_get = &gimbal.pitch.down_pitch.motor_measure->position;
 
-    }
+    }//角度获取
 
+    {
+        robot_info.relative_gyro_yaw_get = gimbal.yaw.relative_angle_get;
+        robot_info.relative_gyro_pitch_get = gimbal.pitch.up_pitch.relative_angle_get;
+
+    }//公布自己需要公布的info
    
+    
+    
     //TODO: 2024/6/10 因为现在只用单板调试，所以实验用腿先挂在云台上
     
     return true;
