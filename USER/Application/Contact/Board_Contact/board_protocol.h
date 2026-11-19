@@ -19,6 +19,10 @@ typedef enum
     CTRL_CHASSIS_INFO_1_ID = 0x081,
     CTRL_CHASSIS_INFO_2_ID = 0x082,
 
+    GIMBAL_RAW_DOWN_PITCH_ID = 0x083,     //日志板拿云台电机数据包
+    GIMBAL_RAW_UP_PITCH_ID   = 0x084,
+    GIMBAL_RAW_YAW_ID        = 0x085,
+
     
     SEND_CHASSIS_INFO_1_ID = 0x090,
     SEND_CHASSIS_INFO_2_ID = 0x091,
@@ -74,6 +78,18 @@ typedef struct Chassis_send_info1{
  }Chassis_send_info2;
  /************************************************/
 
+/*日志板用 云台电机原始数据经CAN_BUS3转发给底盘*/
+typedef struct {
+    uint16_t p_int;
+    uint16_t v_int;
+    uint8_t  mos_temp;
+    uint8_t  rotor_temp;
+    uint8_t  state;
+    uint8_t  reserve;
+} Gimbal_MotorRaw;
+extern Gimbal_MotorRaw gimbal_raw_down_pitch;
+extern Gimbal_MotorRaw gimbal_raw_up_pitch;
+extern Gimbal_MotorRaw gimbal_raw_yaw;
  
 /* 检查实际sizeof，包含对齐填充。新增类型时一起添加断言。 */
  _Static_assert(sizeof(Gimbal_DETECT_info_t) <= 8, "Gimbal_DETECT_info_t exceeds one CAN frame");
@@ -81,6 +97,8 @@ typedef struct Chassis_send_info1{
  _Static_assert(sizeof(Chassis_ctrl_info2) <= 8, "Chassis_ctrl_info2 exceeds one CAN frame");
  _Static_assert(sizeof(Chassis_send_info1) <= 8, "Chassis_send_info1 exceeds one CAN frame");
  _Static_assert(sizeof(Chassis_send_info2) <= 8, "Chassis_send_info2 exceeds one CAN frame");
+
+_Static_assert(sizeof(Gimbal_MotorRaw) <= 8, "Gimbal_MotorRaw exceeds one CAN frame");
 
 
 
