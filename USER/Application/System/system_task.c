@@ -22,6 +22,7 @@
 *                                              外部变量
 *********************************************************************************************************/
 robot_ctrl_t robot_ctrl;
+robot_info_t robot_info;
 MiniPC_SendData mini_pc_send;
 /* 调试观察：IMU是否就绪、最近一次USB发送结果、USB已接受的发送次数。 */
 volatile IMU_Status mini_pc_imu_status = IMU_STATUS_NOT_READY;
