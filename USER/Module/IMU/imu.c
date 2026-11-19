@@ -267,8 +267,8 @@ IMU_Status IMUUpdate(void)
         AHRSGetAngle(&attitude, angle);
         AHRSGetGravity(&attitude, gravity);
         sample.roll = angle[0] * IMU_RAD_TO_DEG;
-        sample.pitch = angle[1] * IMU_RAD_TO_DEG;
-        sample.yaw = angle[2] * IMU_RAD_TO_DEG;
+        sample.pitch = angle[1] * IMU_RAD_TO_DEG *PITCH_DTRTION_SET ;
+        sample.yaw = angle[2] * IMU_RAD_TO_DEG *YAW_DTRTION_SET;
         delta_yaw = sample.yaw - last_yaw;
         if (delta_yaw > 180.0f)
         {

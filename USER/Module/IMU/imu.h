@@ -11,6 +11,11 @@ extern "C"
 {
 #endif
 
+//这里设置反向
+#define YAW_DTRTION_SET 1
+#define PITCH_DTRTION_SET 1
+
+
 #define IMU_OFFLINE_TIMEOUT_MS 50U
 
 typedef enum
