@@ -1,7 +1,7 @@
+#include "main.h"
 #include "imu.h"
 #include "imu_internal.h"
 #include "imu_ahrs.h"
-#include "main.h"
 #include <stddef.h>
 #include <string.h>
 
