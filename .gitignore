@@ -54,6 +54,7 @@ build
 .vscode/.cortex-debug.peripherals.state.json
 .vscode/.cortex-debug.registers.state.json
 *.jdebug*
+/stm32h723.cfg
 
 tests
 /.claude/
