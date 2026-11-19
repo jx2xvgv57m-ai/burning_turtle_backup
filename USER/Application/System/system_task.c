@@ -18,7 +18,8 @@
 #include "imu_task.h"
 #include "imu.h"
 #include "mini_pc.h"
-#include "log_sdk.h"
+// #include "log_sdk.h"
+#include "log_raw_send.h"
 /*********************************************************************************************************
 *                                              外部变量
 *********************************************************************************************************/
@@ -106,6 +107,12 @@ void RTOS_Register(void) {
     ChassisTaskHandle = osThreadCreate(osThread(chassisTask), NULL);
 #endif
 
+#ifdef CHASSIS_BOARD
+    //日志原始数据发送任务
+    osThreadDef(logRawTask, LogRawTask, osPriorityLow, 0, 256);
+    osThreadCreate(osThread(logRawTask), NULL);
+#endif
+
 
 }
 
@@ -125,7 +132,7 @@ void system_init(void) {
     }
 
     RefereeInit();
-    Log_Init();
+    // Log_Init();
     DJIMotorInit();
     DMMotorInit();
     BoardContactInit(100);
