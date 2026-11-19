@@ -109,7 +109,7 @@ void RTOS_Register(void) {
 
 #ifdef CHASSIS_BOARD
     //日志原始数据发送任务
-    osThreadDef(logRawTask, LogRawTask, osPriorityLow, 0, 256);
+    osThreadDef(logRawTask, LogRawTask, osPriorityLow, 0, 512);
     osThreadCreate(osThread(logRawTask), NULL);
 #endif
 
