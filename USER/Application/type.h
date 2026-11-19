@@ -54,14 +54,14 @@ typedef struct robot_ctrl_t {
  } robot_ctrl_t;
 
 /**
- * @brief 机器人信息结构体,所有机器人信息都通过该结构体传递
+ * @brief 机器人信息结构体,所有公用机器人信息都通过该结构体传递
  */
  typedef struct {
-    float *relative_gyro_yaw_get;    //yaw相对角度
-    float *relative_gyro_pitch_get;  //pitch相对角度
+   volatile float *relative_gyro_yaw_get;    //yaw相对角度
+   volatile float *relative_gyro_pitch_get;  //pitch相对角度
 
-    float *absolute_gyro_yaw_get;    //yaw绝对角度
-    float *absolute_gyro_pitch_get;  //pitch绝对角度
+   volatile float *absolute_gyro_yaw_get;    //yaw绝对角度
+   volatile float *absolute_gyro_pitch_get;  //pitch绝对角度
  }robot_info_t;
 
 

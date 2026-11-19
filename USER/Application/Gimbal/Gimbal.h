@@ -27,28 +27,28 @@ typedef enum {
 typedef struct gimbal_t
 {
     struct {
-        float *relative_angle_get; //yaw相对角度,由电机获取  //todo：通过can3订阅yaw电机获取yaw角度
-        float relative_angle_set; //yaw相对角度 //todo：通过can3订阅yaw电机获取yaw角度
-        float *absolute_angle_get; //yaw绝对角度,由imu获取  //todo：通过can3订阅yaw电机获取yaw角度
-        float absolute_angle_set; //yaw绝对角度 //todo：通过can3订阅yaw电机获取yaw角度
-        DM_MotorMeasure *motor_measure; //yaw电机测量数据
+        volatile float *relative_angle_get; //yaw相对角度,由电机获取  //todo：通过can3订阅yaw电机获取yaw角度
+        volatile float relative_angle_set; //yaw相对角度 //todo：通过can3订阅yaw电机获取yaw角度
+        volatile float *absolute_angle_get; //yaw绝对角度,由imu获取  //todo：通过can3订阅yaw电机获取yaw角度
+        volatile float absolute_angle_set; //yaw绝对角度 //todo：通过can3订阅yaw电机获取yaw角度
+        volatile DM_MotorMeasure *motor_measure; //yaw电机测量数据
     } yaw;
 
     struct {
         struct {
-            float *relative_angle_get; //上pitch相对角度,由电机获取  //todo：通过订阅pitch电机获取pitch角度
-            float relative_angle_set; //上pitch相对角度 //todo：通过订阅pitch电机获取pitch角度
-            DM_MotorMeasure *motor_measure; //上pitch电机测量数据
+            volatile float *relative_angle_get; //上pitch相对角度,由电机获取  //todo：通过订阅pitch电机获取pitch角度
+            volatile float relative_angle_set; //上pitch相对角度 //todo：通过订阅pitch电机获取pitch角度
+            volatile DM_MotorMeasure *motor_measure; //上pitch电机测量数据
         } up_pitch;
 
         struct {
-            float *relative_angle_get; //下pitch相对角度,由电机获取  //todo：通过订阅pitch电机获取pitch角度
-            float relative_angle_set; //下pitch相对角度 //todo：通过订阅pitch电机获取pitch角度
-            DM_MotorMeasure *motor_measure; //下pitch电机测量数据
+            volatile float *relative_angle_get; //下pitch相对角度,由电机获取  //todo：通过订阅pitch电机获取pitch角度
+            volatile float relative_angle_set; //下pitch相对角度 //todo：通过订阅pitch电机获取pitch角度
+            volatile DM_MotorMeasure *motor_measure; //下pitch电机测量数据
         } down_pitch;
 
-        float *absolute_angle_get; //pitch绝对角度,由imu获取  //todo：通过can3订阅pitch电机获取pitch角度
-        float absolute_angle_set; //pitch绝对角度 //todo：通过can3订阅pitch电机获取pitch角度
+        volatile float *absolute_angle_get; //pitch绝对角度,由imu获取  //todo：通过can3订阅pitch电机获取pitch角度
+        volatile float absolute_angle_set; //pitch绝对角度 //todo：通过can3订阅pitch电机获取pitch角度
 
         GimbalState_e moving_state; //云台状态
 
