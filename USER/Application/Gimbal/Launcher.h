@@ -118,7 +118,7 @@ typedef struct launcher_t{
 #define SHOOT_FRICTION_R_MINKP  SHOOT_FRICTION_L_MINKP 
 
 // 摩擦轮转速
-#define FRICTION_WHEEL_SPEED  (-6100) //测试速度：-800
+#define FRICTION_WHEEL_SPEED  (800) //测试速度：-800
 
 // 拨盘转速
 #define TRIGGER_SPEED (7000) //俯视拨盘，拨盘要顺时针转

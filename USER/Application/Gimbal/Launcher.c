@@ -94,6 +94,8 @@ static void Launcher_ctrl(void) {
 
 
 bool LauncherInit(void) {
+    
+
     /***************************初始化电机***************************/
     {
         DJIMotorRegister(MODULE_TIGGER_MOTOR_2006,CAN_BUS_2,DJI_M2006,1,100);
@@ -114,7 +116,7 @@ bool LauncherInit(void) {
         };//摩擦轮通用参数
 
         {
-            DJIMotorRegister(MODULE_LAUNCHER_MOTOR_3508_L,CAN_BUS_2,DJI_M3508,1,100);
+            DJIMotorRegister(MODULE_LAUNCHER_MOTOR_3508_L,CAN_BUS_2,DJI_M3508,5,100);
             VSP_PID_Init(&launcher.friction_l.feedforward,
                     friction_vsp_pid,
                     SHOOT_FRICTION_L_K0,
@@ -126,7 +128,7 @@ bool LauncherInit(void) {
         }//左摩擦轮注册
 
         {
-            DJIMotorRegister(MODULE_LAUNCHER_MOTOR_3508_R,CAN_BUS_2,DJI_M3508,2,100);
+            DJIMotorRegister(MODULE_LAUNCHER_MOTOR_3508_R,CAN_BUS_2,DJI_M3508,4,100);
             VSP_PID_Init(&launcher.friction_r.feedforward,
                     friction_vsp_pid,
                     SHOOT_FRICTION_R_K0,
@@ -143,6 +145,7 @@ bool LauncherInit(void) {
     launcher.heat_detection.heat = 0.0f;
     launcher.heat_detection.last_update_cycle = (uint32_t)xTaskGetTickCount();
 
+    Shoot_Disable();
     return true;
 }
 
@@ -281,7 +284,7 @@ static void Friction_Wheel_Control(void)
     {
         fp32 friction_speed_abs;
 
-        Shoot_Bullet_Speed_Control();
+        //Shoot_Bullet_Speed_Control();
 
         friction_speed_abs = -FRICTION_WHEEL_SPEED + friction_speed_compensate;
         VAL_LIMIT(friction_speed_abs, -FRICTION_WHEEL_SPEED - 1200.0f, -FRICTION_WHEEL_SPEED + 1200.0f);
@@ -293,6 +296,15 @@ static void Friction_Wheel_Control(void)
         launcher.friction_l.target_speed = 0;
         launcher.friction_r.target_speed = 0;
     }
+
+    *launcher.friction_l.Friction_give_current = VSP_PID_Calc(&launcher.friction_l.feedforward,
+                                                launcher.friction_l.motor_measure->speed_rpm,
+                                                launcher.friction_l.target_speed);
+
+
+    *launcher.friction_r.Friction_give_current = VSP_PID_Calc(&launcher.friction_r.feedforward,
+                                                launcher.friction_r.motor_measure->speed_rpm,
+                                                launcher.friction_r.target_speed);
 }
 
 
