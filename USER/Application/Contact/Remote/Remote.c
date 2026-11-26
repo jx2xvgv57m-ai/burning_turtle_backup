@@ -112,7 +112,7 @@ static void Remote_update() {
  *   右摇杆：上下 = 2；左右 = 1。
  */
 static void FS_16_Update(void) {
-    Remote_Fs16 remote_snapshot;
+
     bool remote_offline;
 
     /* 接收中断会更新 remote_fs16，检查、复位和快照需在同一短临界区完成。 */
@@ -128,7 +128,7 @@ static void FS_16_Update(void) {
             .switch_extra_right = REMOTE_SWITCH_UP
         };
     }
-    remote_snapshot = remote_fs16;
+  
     taskEXIT_CRITICAL();
 
     if (remote_offline) {
@@ -143,7 +143,7 @@ static void FS_16_Update(void) {
     }
 
     //底盘和云台的部分控制模式
-    switch (remote_snapshot.switch_extra_right)
+    switch (remote_fs16.switch_extra_right)
     {
     case REMOTE_SWITCH_UP:
         robot_ctrl.shoot_state = SHOOT_OFF;
@@ -173,7 +173,7 @@ static void FS_16_Update(void) {
     * @note 由右边拨杆确定视觉开关，下拨进入视觉模式
     */
     if (robot_ctrl.gimbal_mode == GIMBAL_ACTIVE){
-        switch (remote_snapshot.switch_right)
+        switch (remote_fs16.switch_right)
         {
             case REMOTE_SWITCH_UP:
                 robot_ctrl.gimbal_mode = GIMBAL_ACTIVE;
@@ -191,13 +191,13 @@ static void FS_16_Update(void) {
     /**
     * @brief 发射机构的控制部分
     */
-        switch (remote_snapshot.switch_left){
+        switch (remote_fs16.switch_left){
             case REMOTE_SWITCH_UP:
                 robot_ctrl.shoot_state = SHOOT_OFF;
                 break;
 
             case REMOTE_SWITCH_DOWN:
-                switch (remote_snapshot.switch_extra_left) {
+                switch (remote_fs16.switch_extra_left) {
                     case REMOTE_SWITCH_UP:
                         robot_ctrl.shoot_state = SHOOT_IDLE;
                         break;
@@ -216,13 +216,13 @@ static void FS_16_Update(void) {
     /**
     * @brief 底盘速度的控制部分  
     */
-        robot_ctrl.vx = remote_snapshot.channel[CHASSIS_VX_CHANNEL] * RC_TO_VX;
-        robot_ctrl.vy = remote_snapshot.channel[CHASSIS_VY_CHANNEL] * RC_TO_VY;
-        robot_ctrl.vw = remote_snapshot.channel[CHASSIS_VW_CHANNEL] * RC_TO_VW;
+        robot_ctrl.vx = remote_fs16.channel[CHASSIS_VX_CHANNEL] * RC_TO_VX;
+        robot_ctrl.vy = remote_fs16.channel[CHASSIS_VY_CHANNEL] * RC_TO_VY;
+        robot_ctrl.vw = remote_fs16.channel[CHASSIS_VW_CHANNEL] * RC_TO_VW;
     /**
     * @brief 云台的控制部分  
     */
-        robot_ctrl.gimbal_up_pitch_set = remote_snapshot.channel[PITCH_CHANNEL] * RC_TO_PITCH;
+        robot_ctrl.gimbal_up_pitch_set = remote_fs16.channel[PITCH_CHANNEL] * RC_TO_PITCH;
 
 
 }
