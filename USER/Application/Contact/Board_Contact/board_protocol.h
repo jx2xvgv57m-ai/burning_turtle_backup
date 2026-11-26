@@ -54,22 +54,28 @@ typedef enum
  }Chassis_ctrl_info1;
  extern Chassis_ctrl_info1 chassis_ctrl_info1;
 
+ /**
+ * @brief 底盘控制信息2
+ * @note 这里yaw角度用int16_t传输，单位为rad*100，范围为-327.68~327.67rad，，够用了，直接用float有点大，不好
+ */
 typedef struct Chassis_ctrl_info2{
     uint16_t chassis_mode;
-    uint16_t gimbal_relative_yaw;
+    int16_t gimbal_relative_yaw;
     float vw;
  }Chassis_ctrl_info2;
  extern Chassis_ctrl_info2 chassis_ctrl_info2;
 
+
+
 typedef struct Chassis_send_info1{
-   uint16_t chassis_pitch_angle;           //用来做底盘pitch角度的传输
+   int16_t chassis_pitch_angle;           //用来做底盘pitch角度的传输
    uint16_t shooter_barrel_cooling_value;  // 机器人射击热量每秒冷却值
    uint16_t shooter_barrel_heat_limit;     // 机器人射击热量上限
    uint16_t shooter_17mm_barrel_heat;      // 第1个 17mm 发射机构的枪口热量
  }Chassis_send_info1;
 
  typedef struct Chassis_send_info2{
-   unsigned char  robot_team : 1;         //做队伍判断
+   uint8_t  robot_team : 1;         //做队伍判断
    unsigned char  gimbal_power : 1;       //做云台电源判断
  }Chassis_send_info2;
  /************************************************/

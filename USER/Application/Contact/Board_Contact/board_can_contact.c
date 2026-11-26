@@ -15,10 +15,10 @@
 *********************************************************************************************************/
 bool BoardContact_init(void);
 void BoardContact_Send(void);
-void Gimbal_send_message_update(void);//todo: 2024/6/10 还没更新，记得写这个函数
-void Gimbal_recive_message_update(void);//todo: 2024/6/10 还没更新，记得写这个函数
-void Chassis_send_message_update(void);//todo: 2024/6/10 还没更新，记得写这个函数
-void Chassis_recive_message_update(void);//todo: 2024/6/10 还没更新，记得写这个函数
+void Gimbal_send_message_update(void);
+void Gimbal_recive_message_update(void);
+void Chassis_send_message_update(void);
+void Chassis_recive_message_update(void);
 void message_update(void);
 
 /*********************************************************************************************************
@@ -27,6 +27,7 @@ void message_update(void);
 bool BoardContact_init_flag = false;
 
 extern robot_ctrl_t robot_ctrl; 
+extern robot_info_t robot_info;
 
 Gimbal_DETECT_info_t Gimbal_DETECT_info;
 Chassis_ctrl_info1 chassis_ctrl_info1;
@@ -118,6 +119,9 @@ void Gimbal_send_message_update(void){
     chassis_ctrl_info1.vy = robot_ctrl.vy;
     chassis_ctrl_info2.vw = robot_ctrl.vw;
     chassis_ctrl_info2.chassis_mode = robot_ctrl.chassis_mode;
+
+    /*********** 云台状态发送消息 ***********/
+    chassis_ctrl_info2.gimbal_relative_yaw =(int16_t)(*robot_info.relative_gyro_yaw_get * 100.0f);
 }
 void Gimbal_recive_message_update(void){
            
@@ -148,7 +152,14 @@ void Chassis_recive_message_update(void){
     robot_ctrl.vy = chassis_ctrl_info1.vy;
     robot_ctrl.vw = chassis_ctrl_info2.vw;
     robot_ctrl.chassis_mode = chassis_ctrl_info2.chassis_mode;
- 
+
+
+    /*********** 云台状态获取消息 ***********/
+    {
+    static float received_relative_yaw;
+    received_relative_yaw = (float)chassis_ctrl_info2.gimbal_relative_yaw / 100.0f;
+    robot_info.relative_gyro_yaw_get = &received_relative_yaw;
+    }//yaw信息解码，从int16_t转为float，单位rad
 }
 
 
