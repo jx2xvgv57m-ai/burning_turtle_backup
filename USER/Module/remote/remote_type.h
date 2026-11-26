@@ -5,6 +5,7 @@
 #include <stdint.h>
 #include "bsp_uart.h"
 #include "remote_common.h"
+#include "VTM/vtm.h"
 
 #define REMOTE_CONTROLLER_FS16
 //#define REMOTE_CONTROLLER_DJI_DR16
