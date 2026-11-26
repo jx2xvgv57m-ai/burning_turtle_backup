@@ -7,7 +7,6 @@
 #include "detect.h"
 #include "dm_motor.h"
 #include "pid.h"
-
 #include "FS_16/fs_16.h"
 #include "Remote.h"
 
@@ -15,9 +14,11 @@
 *                                              内部函数声明
 *********************************************************************************************************/
 bool gimbal_init(void);
-void gimbal_ctrl(void);
+//void gimbal_ctrl(void);
 
 
+//todo delete here
+void leg_test(void);
 /*********************************************************************************************************
 *                                              外部变量
 *********************************************************************************************************/
@@ -44,7 +45,8 @@ void GimbalTask(void const *argument)
 
     for (;;)
     {
-        gimbal_ctrl();
+        //gimbal_ctrl();
+        leg_test();
         osDelay(GIMIBAL_CONTROL_TIME_MS);
     }
 }
@@ -94,16 +96,44 @@ bool gimbal_init(void)
         robot_info.relative_gyro_pitch_get = gimbal.pitch.up_pitch.relative_angle_get;
 
     }//公布自己需要公布的info
-   
-    
-    
+
+    {
+        gimbal.yaw.absolute_angle_get = robot_info.absolute_gyro_yaw_get;
+        gimbal.pitch.absolute_angle_get = robot_info.absolute_gyro_pitch_get;
+
+    }//拉取需要的信息
+
+    {
+        gimbal.pitch.moving_state = GIMBAL_INIT;
+        gimbal.yaw.relative_angle_set = 0.0f;
+        gimbal.yaw.absolute_angle_set = 0.0f;
+        gimbal.pitch.up_pitch.relative_angle_set = 0.0f;
+        gimbal.pitch.down_pitch.relative_angle_set = 0.0f;
+        gimbal.pitch.absolute_angle_set = 0.0f;
+
+    }//清零信息
+
     //TODO: 2024/6/10 因为现在只用单板调试，所以实验用腿先挂在云台上
     
     return true;
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+//todo delete here
 float target_position;
-void gimbal_ctrl(void)
+void leg_test(void)
 {
 
     if (remote_fs16.switch_extra_right != REMOTE_SWITCH_UP && !remote_fs16.failsafe) {
@@ -124,8 +154,8 @@ void gimbal_ctrl(void)
 
 
     dm_motor_output[MODULE_MOTOR_4340_TEST] = (DM_MotorOutput){
-        .position = target_position,    // 目标位置，rad
-        .velocity = 6.0f,               // 目标速度，rad/s
+        .position = target_position,    // 目标位置，度
+        .velocity = 6.0f * RAD_TO_ANGLE, // 目标速度，度/秒（原6 rad/s）
         .kp       = 60.0f,              // 位置刚度，范围 0～500
         .kd       = 2.1f,               // 速度阻尼，范围 0～5
         .torque   = 0.0f                // 前馈转矩，N·m
