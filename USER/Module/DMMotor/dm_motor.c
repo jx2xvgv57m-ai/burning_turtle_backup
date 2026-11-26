@@ -1,24 +1,26 @@
 /** @brief 参考26_infantry/component/Motor/DM_motor.c，收发统一通过CAN BSP。 */
 #include "dm_motor.h"
+#include "Algo.h"
 #include "detect.h"
 #include <string.h>
 
 volatile DM_MotorMeasure dm_motor_measure[DM_MOTOR_MAX_COUNT];
 DM_MotorOutput dm_motor_output[DM_MOTOR_MAX_COUNT];
 
+/* 将电机原始 rad、rad/s 量程换算为度、度/秒，保持原协议映射。 */
 const DM_MotorLimit limit_4340 = {
-    .pos_min = -3.14159f,
-    .pos_max = 3.14159f,
-    .vel_min = -10.0f,
-    .vel_max = 10.0f,
+    .pos_min = -3.14159f * RAD_TO_ANGLE,
+    .pos_max = 3.14159f * RAD_TO_ANGLE,
+    .vel_min = -10.0f * RAD_TO_ANGLE,
+    .vel_max = 10.0f * RAD_TO_ANGLE,
     .torq_min = -28.0f,
     .torq_max = 28.0f
 };
 const DM_MotorLimit limit_4310 = {
-    .pos_min = -12.5f,
-    .pos_max = 12.5f,
-    .vel_min = -30.0f,
-    .vel_max = 30.0f,
+    .pos_min = -12.5f * RAD_TO_ANGLE,
+    .pos_max = 12.5f * RAD_TO_ANGLE,
+    .vel_min = -30.0f * RAD_TO_ANGLE,
+    .vel_max = 30.0f * RAD_TO_ANGLE,
     .torq_min = -10.0f,
     .torq_max = 10.0f
 };
@@ -184,7 +186,8 @@ CAN_Status DMMotorTransmit(void)
         else
         {
             uint32_t bits;
-            float velocity = DMMotorClamp(output.velocity, limit.vel_min, limit.vel_max);
+            /* 速度模式直接发送float，协议单位仍为rad/s。 */
+            float velocity = DMMotorClamp(output.velocity, limit.vel_min, limit.vel_max) * ANGLE_TO_RAD;
             memcpy(&bits, &velocity, sizeof(bits));
             for (uint8_t byte = 0; byte < 4; ++byte) data[byte] = (uint8_t)(bits >> (byte * 8U));
             length = 4;

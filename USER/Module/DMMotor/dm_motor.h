@@ -44,9 +44,9 @@ typedef enum
  */
 typedef struct
 {
-    float pos_min, pos_max;
-    float vel_min, vel_max;
-    float torq_min, torq_max;
+    float pos_min, pos_max;   /**< 度。 */
+    float vel_min, vel_max;   /**< 度/秒。 */
+    float torq_min, torq_max; /**< N*m。 */
 } DM_MotorLimit;
 
 typedef struct
@@ -55,13 +55,15 @@ typedef struct
     uint8_t state;         /**< 第0字节高4位，见DM_MotorState。 */
     uint16_t p_int, v_int, t_int;
     uint8_t mos_temperature, rotor_temperature;
-    float position, velocity, torque; /**< 按注册量程换算，不作方向/减速比换算。 */
+    float position, velocity, torque; /**< 度、度/秒、N*m；不作方向/减速比换算。 */
     uint8_t received;      /**< 收过反馈，不代表当前在线或已使能。 */
 } DM_MotorMeasure;
 
 typedef struct
 {
-    float position, velocity, kp, kd, torque;
+    float position, velocity; /**< 度、度/秒。 */
+    float kp, kd;            /**< 协议原始增益，仍按rad、rad/s定义。 */
+    float torque;            /**< N*m。 */
 } DM_MotorOutput;
 
 /** @brief 下标为Module.h设备名称；中断更新，多字段快照需上层短临界区复制。 */
@@ -80,7 +82,7 @@ CAN_Status DMMotorInit(void);
  * @param mode 电机预先配置的控制模式；本接口不修改电机内部模式。
  * @param motor_id 电机CAN_ID，1..0x7FF；速度模式需<=0x5FF。
  * @param master_id 电机MASTER_ID，反馈标准帧ID，0..0x7FF。
- * @param limit 发送及反馈量程，单位由电机配置决定，常规为rad、rad/s、N*m。
+ * @param limit 发送及反馈量程，单位为度、度/秒、N*m；须由电机配置量程换算。
  * @return 参数错误INVALID_ARGUMENT；编号/同总线ID冲突DUPLICATE_ID；
  *         路由满NO_RESOURCE；成功OK。失败不占用编号。
  * @note 每台电机使用独立MASTER_ID；有效反馈自动DetectUpdate(index)。
@@ -89,7 +91,7 @@ CAN_Status DMMotorInit(void);
 CAN_Status DMMotorRegister(ModuleIndex index, CAN_Bus bus, DM_MotorMode mode,
                           uint16_t motor_id, uint16_t master_id, DM_MotorLimit limit);
 /** @brief 每台注册电机发送一帧；限幅不改输出数组，非有限输入拒发该电机。
- *  MIT: CAN_ID/8字节，KP=0..500，KD=0..5；速度: CAN_ID+0x200/4字节小端float。
+ *  MIT: CAN_ID/8字节，KP=0..500，KD=0..5；速度: CAN_ID+0x200/4字节小端float（转为rad/s）。
  *  返回首个错误并继续其他电机。无注册返回OK。由同一控制任务周期调用。
  *  不自动处理掉线/故障或清除给定；OK仅表示BSP接受请求。
  *  HAL_ERROR可能已入队，不要立即重复提交整批；零给定不等于失能。
@@ -103,9 +105,9 @@ CAN_Status DMMotorTransmit(void);
  */
 CAN_Status DMMotorSendCommand(ModuleIndex index, DM_MotorCommand command);
 
-/** @brief 4340电机量程限制，单位rad、rad/s、N*m。 */
+/** @brief 4340电机量程限制，单位度、度/秒、N*m。 */
 extern const DM_MotorLimit limit_4340;
-/** @brief 4310电机量程限制，单位rad、rad/s、N*m。 */
+/** @brief 4310电机量程限制，单位度、度/秒、N*m。 */
 extern const DM_MotorLimit limit_4310;
 
 #ifdef __cplusplus
