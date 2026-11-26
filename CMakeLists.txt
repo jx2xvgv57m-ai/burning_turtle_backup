@@ -73,6 +73,9 @@ include_directories(Core/Inc
         USER/Algorithm/CRC
         USER/Algorithm/PID
         USER/BSP USB_DEVICE/App
+        USER/Log
+        USER/Log/log_shared
+        
         
         USB_DEVICE/Target
         Drivers/STM32H7xx_HAL_Driver/Inc
