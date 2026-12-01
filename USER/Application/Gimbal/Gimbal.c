@@ -55,12 +55,6 @@ bool gimbal_init(void)
 
 
     {
-        DMMotorRegister(MODULE_MOTOR_4340_TEST,CAN_BUS_2,DM_MIT,0x02,0x22,limit_4340);
-        DetectRegister(MODULE_MOTOR_4340_TEST, 100);
-
-    }//dm4340腿电机
-
-    {
         DMMotorRegister(MODULE_GIMBAL_YAW,CAN_BUS_3,DM_MIT,0x03,0x23,limit_4310);
         DetectRegister(MODULE_GIMBAL_YAW, 100);
 
@@ -116,47 +110,4 @@ bool gimbal_init(void)
 }
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-//todo delete here
-static float target_position;
-void leg_test(void)
-{
-
-    if (remote_fs16.switch_extra_right != REMOTE_SWITCH_UP && !remote_fs16.failsafe) {
-       
-        //DMMotorSendCommand(MODULE_MOTOR_4310_TEST, DM_ENABLE);
-        DMMotorSendCommand(MODULE_MOTOR_4340_TEST, DM_ENABLE);
-    }else {
-
-        //DMMotorSendCommand(MODULE_MOTOR_4310_TEST, DM_DISABLE);
-        DMMotorSendCommand(MODULE_MOTOR_4340_TEST, DM_DISABLE);
-    }
-
-
-     target_position =
-        (DM_4340_TEST_MID_POSITION) +
-         -remote_fs16.channel[SUSPENSION_CHANNEL] / (float)REMOTE_CHANNEL_MAX *
-        (DM_4340_TEST_MAX_POSITION - DM_4340_TEST_MIN_POSITION) * 0.5f;
-
-
-    dm_motor_output[MODULE_MOTOR_4340_TEST] = (DM_MotorOutput){
-        .position = target_position,    // 目标位置，度
-        .velocity = 6.0f * RAD_TO_ANGLE, // 目标速度，度/秒（原6 rad/s）
-        .kp       = 60.0f,              // 位置刚度，范围 0～500
-        .kd       = 2.1f,               // 速度阻尼，范围 0～5
-        .torque   = 0.0f                // 前馈转矩，N·m
-         };
-
-}
 
