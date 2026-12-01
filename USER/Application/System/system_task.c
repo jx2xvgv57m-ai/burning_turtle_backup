@@ -53,9 +53,6 @@ void SystemTask(void const *argument) {
         DJIMotorTransmit();  // dji所有电机计算完后，每周期调用一次
         DMMotorTransmit();   // DM所有电机计算完后，每周期调用一次
         DetectCheck();       //设备在线检测
-
-
-
         osDelay(1);
     }
 }
@@ -110,6 +107,11 @@ void RTOS_Register(void) {
     //腿式机构任务创建
     osThreadDef(legTask, LegTask, osPriorityHigh, 0,1024 );
     osThreadCreate(osThread(legTask), NULL);
+
+    //遥控任务创建
+    //todo: 2024/6/10 因为现在只用单板调试，所以先给遥控让底盘也可以接受，方便调试
+    osThreadDef(remoteTask, RemoteTask, osPriorityBelowNormal, 0, 256);
+    osThreadCreate(osThread(remoteTask), NULL);
 #endif
 
 #ifdef CHASSIS_BOARD
@@ -130,7 +132,7 @@ void system_init(void) {
 #endif
 #ifdef CHASSIS_BOARD
     RefereeRegister(MODULE_REFEREE, UART_PORT_1, 115200);
-    while (!chassis_init_flag || !BoardContact_init_flag || !launcher_init_flag)
+    while (!chassis_init_flag || !BoardContact_init_flag || !Leg_init_flag)
 #endif
     {
         osDelay(5);
