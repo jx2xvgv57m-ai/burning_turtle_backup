@@ -28,10 +28,7 @@ extern robot_info_t robot_info;
 *                                              内部变量
 *********************************************************************************************************/
 
-int rpm_6020 = 1000;
 gimbal_t gimbal;
-PID motor_6020;
-PID motor_3508;
 
 
 /*********************************************************************************************************
@@ -132,7 +129,7 @@ bool gimbal_init(void)
 
 
 //todo delete here
-float target_position;
+static float target_position;
 void leg_test(void)
 {
 
