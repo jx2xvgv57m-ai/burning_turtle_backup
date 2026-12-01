@@ -51,10 +51,10 @@ typedef struct chassis_t
 /*最大速度设置*/
 #define MAX_CHASSIS_VX_SPEED 3.4f 
 #define MAX_CHASSIS_VY_SPEED 3.4f
-#define MAX_CHASSIS_VW_SPEED 15.0f
+#define MAX_CHASSIS_VW_SPEED 5.0f
 
 /*旋转速度设置*/
-#define CHASSIS_SWING_SPEED -15.0f
+#define CHASSIS_SWING_SPEED -4.0f
 
 /*底盘机械信息*/
 #define M3508_MAX_RPM       8000        //3508电机最大转速

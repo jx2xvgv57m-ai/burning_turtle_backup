@@ -14,6 +14,7 @@ static bool chassis_init(void);
 static void chassis_ctrl(void);
 static void chassis_relax_handle(void);
 static void chassis_follow_gimbal_handle(void);
+static void chassis_wheel_calculate(void);
 static void chassis_spin_handle(void);
 
 
@@ -64,12 +65,12 @@ static bool chassis_init(void) {
     }//3508_LF电机
 
     {
-        DJIMotorRegister(MODULE_CHASSIS_MOTOR_3508_RB,CAN_BUS_1,DJI_M3508,MODULE_CHASSIS_MOTOR_3508_RB_ID,100U);
+        DJIMotorRegister(MODULE_CHASSIS_MOTOR_3508_RB,CAN_BUS_2,DJI_M3508,MODULE_CHASSIS_MOTOR_3508_RB_ID,100U);
         PIDInit(&motor_3508_RB, CHASSIS_3508_KP, CHASSIS_3508_KI, CHASSIS_3508_KD, CHASSIS_3508_MAX_OUT, CHASSIS_3508_MAX_IOUT);
     }//3508_RB电机
 
     {
-        DJIMotorRegister(MODULE_CHASSIS_MOTOR_3508_LB,CAN_BUS_1,DJI_M3508,MODULE_CHASSIS_MOTOR_3508_LB_ID,100U);
+        DJIMotorRegister(MODULE_CHASSIS_MOTOR_3508_LB,CAN_BUS_2,DJI_M3508,MODULE_CHASSIS_MOTOR_3508_LB_ID,100U);
         PIDInit(&motor_3508_LB, CHASSIS_3508_KP, CHASSIS_3508_KI, CHASSIS_3508_KD, CHASSIS_3508_MAX_OUT, CHASSIS_3508_MAX_IOUT);
     }//3508_LB电机
 
@@ -93,11 +94,15 @@ static void chassis_ctrl(void) {
             break;
         case CHASSIS_MODE_FOLLOW_GIMBAL:
             chassis_follow_gimbal_handle();
+            chassis_wheel_calculate();
             break;
         case CHASSIS_MODE_SWING:
             chassis_spin_handle();
+            chassis_wheel_calculate();
             break;
         case CHASSIS_MODE_CHASSIS_ONLY:
+
+            chassis_wheel_calculate();
             break;
         default:
             break;
@@ -126,8 +131,8 @@ static void chassis_follow_gimbal_handle(void) {
 
 
     /* 给定vw转速 */
-    chassis.vw = PIDCalculate(&chassis_follow_gimbal_pid, robot_ctrl.vw, 0.0f);
-
+    //chassis.vw = PIDCalculate(&chassis_follow_gimbal_pid, robot_ctrl.vw, 0.0f);
+    chassis.vw = robot_ctrl.vw;
 }
 
 static void chassis_spin_handle(void){
@@ -143,9 +148,9 @@ static void chassis_spin_handle(void){
     /* 给定vw转速 */
     chassis.vw = CHASSIS_SWING_SPEED;
     // 确保变量val的值在指定的范围内，即不小于最小值min且不大于最大值max
-    VAL_LIMIT(chassis.vw, -MAX_CHASSIS_VW_SPEED, MAX_CHASSIS_VW_SPEED);
-    VAL_LIMIT(chassis.vx,-MAX_CHASSIS_VX_SPEED*(1-fabs(chassis.vw/4.4)),MAX_CHASSIS_VX_SPEED*(1-fabs(chassis.vw/4.4)));
-    VAL_LIMIT(chassis.vy,-MAX_CHASSIS_VY_SPEED*(1-fabs(chassis.vw/4.4)),MAX_CHASSIS_VY_SPEED*(1-fabs(chassis.vw/4.4)));
+    chassis.vw = VAL_LIMIT(chassis.vw, -MAX_CHASSIS_VW_SPEED, MAX_CHASSIS_VW_SPEED);
+    chassis.vx = VAL_LIMIT(chassis.vx,-MAX_CHASSIS_VX_SPEED*(1-fabs(chassis.vw/4.4)),MAX_CHASSIS_VX_SPEED*(1-fabs(chassis.vw/4.4)));
+    chassis.vy = VAL_LIMIT(chassis.vy,-MAX_CHASSIS_VY_SPEED*(1-fabs(chassis.vw/4.4)),MAX_CHASSIS_VY_SPEED*(1-fabs(chassis.vw/4.4)));
 }
 
 
@@ -159,10 +164,19 @@ static void chassis_wheel_calculate(void){
     float vy = VAL_LIMIT(chassis.vy, -MAX_CHASSIS_VY_SPEED, MAX_CHASSIS_VY_SPEED);
     float vw = VAL_LIMIT(chassis.vw, -MAX_CHASSIS_VW_SPEED, MAX_CHASSIS_VW_SPEED);
 
-    motor_rpm[0] = (-vy + vx - vw * rotate_ratio_f) * wheel_rpm_ratio;
-    motor_rpm[1] = (-vy - vx - vw * rotate_ratio_f) * wheel_rpm_ratio;
-    motor_rpm[2] = (vy - vx - vw * rotate_ratio_b) * wheel_rpm_ratio;
-    motor_rpm[3] = (vy + vx - vw * rotate_ratio_b) * wheel_rpm_ratio;
+
+    const float k = 0.70710678f;  // 1 / sqrt(2)
+
+    // 前后轮中心距离 L，左右轮中心距离 W
+    //todo: 小咪这里要注意量是会变的，所以要重新计算旋转半径，这里先不管了
+    const float rotate_arm =
+        (Wheel_axlespacing + Wheel_spacing) * 0.5f * k;
+
+    // 注意：下面先按约定的轮子正方向计算，实际电机方向见下文
+    motor_rpm[0] = (k * (-vx - vy) - vw * rotate_arm) * wheel_rpm_ratio; // RF
+    motor_rpm[1] = (k * ( vx - vy) - vw * rotate_arm) * wheel_rpm_ratio; // LF
+    motor_rpm[2] = (k * (-vx + vy) - vw * rotate_arm) * wheel_rpm_ratio; // RB
+    motor_rpm[3] = (k * ( vx + vy) - vw * rotate_arm) * wheel_rpm_ratio; // LB  
 
    /*@param 等比缩放轮速，防止转速太快超限制*/
     for (uint8_t i = 0; i < 4; i++) {
@@ -173,7 +187,6 @@ static void chassis_wheel_calculate(void){
 
     
     //超电机极限等比降低
-
     if (max > M3508_MAX_RPM) {
         float rate = M3508_MAX_RPM / max;
         for (uint8_t i = 0; i < 4; i++) motor_rpm[i] *= rate;
