@@ -127,8 +127,9 @@ void BoardContact_Send() {
     Gimbal_send_message_update();  //云台板发送数据
     Gimbal_recive_message_update(); //云台板接收数据
     #elif defined(CHASSIS_BOARD)
-    Chassis_send_message_update();  //云台板发送数据
-    Chassis_recive_message_update(); //云台板接收数据
+    //Chassis_send_message_update();  //云台板发送数据
+    //Chassis_recive_message_update(); //云台板接收数据
+    //todo 单板调试，暂时不让底盘板发送数据，避免干扰
     #endif
 
     // 发送板间通信数据
