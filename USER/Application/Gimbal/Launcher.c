@@ -287,7 +287,7 @@ static void Friction_Wheel_Control(void)
         //Shoot_Bullet_Speed_Control();
 
         friction_speed_abs = -FRICTION_WHEEL_SPEED + friction_speed_compensate;
-        VAL_LIMIT(friction_speed_abs, -FRICTION_WHEEL_SPEED - 1200.0f, -FRICTION_WHEEL_SPEED + 1200.0f);
+        friction_speed_abs =VAL_LIMIT(friction_speed_abs, -FRICTION_WHEEL_SPEED - 1200.0f, -FRICTION_WHEEL_SPEED + 1200.0f);
 
         launcher.friction_l.target_speed =  friction_speed_abs;
         launcher.friction_r.target_speed = -friction_speed_abs;
@@ -333,7 +333,7 @@ static void Shoot_Bullet_Speed_Control(void)
             lowspeed_count = 0;
         }
 
-        VAL_LIMIT(friction_speed_compensate, -1200.0f,1200.0f);
+        friction_speed_compensate = VAL_LIMIT(friction_speed_compensate, -1200.0f,1200.0f);
         last_bullet_speed = bullet_speed;
     }
 }
