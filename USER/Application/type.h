@@ -46,6 +46,8 @@ typedef struct robot_ctrl_t {
     float vy;
     float vw;
 
+    float leg_angle_set; //腿电机目标角度//todo: 2024/6/10 这里要注意理想控制是控制底盘高度，这里为了快速控制就先用角度控制了，后续要改成高度控制
+    
     //姿态
     float gimbal_up_pitch_set;
     DOWN_GIMBAL_e gimbal_down_pitch_mode;

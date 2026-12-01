@@ -36,3 +36,11 @@
 #ifndef RAD_TO_ANGLE
 #define RAD_TO_ANGLE 57.295779513082320876798154814105f
 #endif
+
+//死区归零：支持有符号整数和浮点数；threshold为非负数，参数不要带自增等副作用
+#define DEAD_ZONE_ZERO(value, threshold)        \
+    do {                                        \
+        if ((value) >= -(threshold) && (value) <= (threshold)) { \
+            (value) = 0;                        \
+        }                                       \
+    } while (0)                                 

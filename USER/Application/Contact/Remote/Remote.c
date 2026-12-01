@@ -10,6 +10,8 @@
 #include "Module.h"
 #include "remote_type.h"
 #include "system_task.h"
+#include "Algo.h"
+#include <leg.h>
 
 
 /*********************************************************************************************************
@@ -42,7 +44,7 @@ void RemoteTask(void const *argument) {
 static bool Remote_Init() {
     // 初始化遥控器相关的设置
     RemoteInit(MODULE_REMOTE_MAIN, UART_PORT_5, 100000);
-    
+
 
     return true;
 }
@@ -60,7 +62,6 @@ static void Remote_update() {
  * @brief 更新 FS16 遥控器的状态
  * @note 
  *                    FS-i6 遥控器
- *                  正面 / 操作者视角
  *
  *                         ||
  *                         ||  天线
@@ -115,8 +116,6 @@ static void FS_16_Update(void) {
 
     bool remote_offline;
 
-    /* 接收中断会更新 remote_fs16，检查、复位和快照需在同一短临界区完成。 */
-    taskENTER_CRITICAL();
     remote_offline = detect_list[MODULE_REMOTE_MAIN].status != DETECT_ONLINE ||
                      remote_fs16.frame_lost || remote_fs16.failsafe;
     if (remote_offline) {
@@ -128,8 +127,6 @@ static void FS_16_Update(void) {
             .switch_extra_right = REMOTE_SWITCH_UP
         };
     }
-  
-    taskEXIT_CRITICAL();
 
     if (remote_offline) {
         robot_ctrl.shoot_state = SHOOT_OFF;
@@ -216,6 +213,10 @@ static void FS_16_Update(void) {
     /**
     * @brief 底盘速度的控制部分  
     */
+        DEAD_ZONE_ZERO(remote_fs16.channel[CHASSIS_VX_CHANNEL], 10);
+        DEAD_ZONE_ZERO(remote_fs16.channel[CHASSIS_VY_CHANNEL], 10);
+        DEAD_ZONE_ZERO(remote_fs16.channel[CHASSIS_VW_CHANNEL], 10);
+
         robot_ctrl.vx = remote_fs16.channel[CHASSIS_VX_CHANNEL] * RC_TO_VX;
         robot_ctrl.vy = remote_fs16.channel[CHASSIS_VY_CHANNEL] * RC_TO_VY;
         robot_ctrl.vw = remote_fs16.channel[CHASSIS_VW_CHANNEL] * RC_TO_VW;
@@ -224,5 +225,9 @@ static void FS_16_Update(void) {
     */
         robot_ctrl.gimbal_up_pitch_set = remote_fs16.channel[PITCH_CHANNEL] * RC_TO_PITCH;
 
+    /**
+    * @brief 腿的控制部分  
+    */
+        robot_ctrl.leg_angle_set = Leg_RF_MIN_POSITION + (remote_fs16.channel[LEG_CHANNEL] + 660) * RC_TO_LEG;
 
 }
