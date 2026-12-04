@@ -49,6 +49,8 @@ void SystemTask(void const *argument) {
     (void)argument;
     //等待控制任务完成初始化
     system_init();
+
+    osDelay(1000);//等待系统稳定
     for (;;) {
         DJIMotorTransmit();  // dji所有电机计算完后，每周期调用一次
         DMMotorTransmit();   // DM所有电机计算完后，每周期调用一次
