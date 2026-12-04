@@ -19,9 +19,12 @@
 *********************************************************************************************************/
 bool Leg_Init(void);
 void Leg_ctrl(void);
-void Leg_able_control();
+bool Leg_able_control();
 void Leg_target_control(void);
 void Leg_send_message_update(void);
+
+void Leg_pid_control(void);
+void Leg_relax_handle(void);
 /*********************************************************************************************************
 *                                              外部变量
 *********************************************************************************************************/
@@ -33,9 +36,15 @@ bool Leg_init_flag = false;
 int leg_last_enable_time = 0;
 int leg_last_disable_time = 0;
 
+PID motor_4340_RF_position;
+PID motor_4340_RF_torque;
+PID motor_4340_LF_position;
+PID motor_4340_LF_torque;
+PID motor_4340_RB_position;
+PID motor_4340_RB_torque;
+PID motor_4340_LB_position;
+PID motor_4340_LB_torque;
 
-PID motor_6020;
-PID motor_3508;
 leg_t leg;
 float target_position;
 /*********************************************************************************************************
@@ -44,9 +53,11 @@ float target_position;
 void LegTask(void const *argument) {
     (void)argument;
     Leg_init_flag = Leg_Init();
+
+    uint32_t last_wake_time = osKernelSysTick();
     for (;;) {
         Leg_ctrl();
-        osDelay(10);//这里can通信周期为10ms，对于腿感觉够用了，can通道太紧张了
+        osDelayUntil(&last_wake_time, 10);
     }
 }
 
@@ -74,25 +85,50 @@ bool Leg_Init(void) {
         leg.Leg_LF_current_position = &dm_motor_measure[MODULE_LEG_MOTOR_4340_LF].position;
         leg.Leg_RB_current_position = &dm_motor_measure[MODULE_LEG_MOTOR_4340_RB].position;
         leg.Leg_LB_current_position = &dm_motor_measure[MODULE_LEG_MOTOR_4340_LB].position;
+
+        leg.Leg_RF_current_torque = &dm_motor_measure[MODULE_LEG_MOTOR_4340_RF].torque;
+        leg.Leg_LF_current_torque = &dm_motor_measure[MODULE_LEG_MOTOR_4340_LF].torque;
+        leg.Leg_RB_current_torque = &dm_motor_measure[MODULE_LEG_MOTOR_4340_RB].torque;
+        leg.Leg_LB_current_torque = &dm_motor_measure[MODULE_LEG_MOTOR_4340_LB].torque;
+    }
+
+    {
+        //四条腿分别初始化位置环和力矩环
+        PIDInit(&motor_4340_RF_position, LEG_POSITION_PID_KP, LEG_POSITION_PID_KI, LEG_POSITION_PID_KD, LEG_POSITION_PID_MAX_OUT, LEG_POSITION_PID_MAX_IOUT);
+        PIDInit(&motor_4340_RF_torque, LEG_TORQUE_PID_KP, LEG_TORQUE_PID_KI, LEG_TORQUE_PID_KD, LEG_TORQUE_PID_MAX_OUT, LEG_TORQUE_PID_MAX_IOUT);
+        PIDInit(&motor_4340_LF_position, LEG_POSITION_PID_KP, LEG_POSITION_PID_KI, LEG_POSITION_PID_KD, LEG_POSITION_PID_MAX_OUT, LEG_POSITION_PID_MAX_IOUT);
+        PIDInit(&motor_4340_LF_torque, LEG_TORQUE_PID_KP, LEG_TORQUE_PID_KI, LEG_TORQUE_PID_KD, LEG_TORQUE_PID_MAX_OUT, LEG_TORQUE_PID_MAX_IOUT);
+        PIDInit(&motor_4340_RB_position, LEG_POSITION_PID_KP, LEG_POSITION_PID_KI, LEG_POSITION_PID_KD, LEG_POSITION_PID_MAX_OUT, LEG_POSITION_PID_MAX_IOUT);
+        PIDInit(&motor_4340_RB_torque, LEG_TORQUE_PID_KP, LEG_TORQUE_PID_KI, LEG_TORQUE_PID_KD, LEG_TORQUE_PID_MAX_OUT, LEG_TORQUE_PID_MAX_IOUT);
+        PIDInit(&motor_4340_LB_position, LEG_POSITION_PID_KP, LEG_POSITION_PID_KI, LEG_POSITION_PID_KD, LEG_POSITION_PID_MAX_OUT, LEG_POSITION_PID_MAX_IOUT);
+        PIDInit(&motor_4340_LB_torque, LEG_TORQUE_PID_KP, LEG_TORQUE_PID_KI, LEG_TORQUE_PID_KD, LEG_TORQUE_PID_MAX_OUT, LEG_TORQUE_PID_MAX_IOUT);
+
     }
     return true;
 }
 
 void Leg_ctrl(void) {
-    Leg_able_control();
-    Leg_target_control();
-    Leg_send_message_update();
+        Leg_able_control();
+        Leg_target_control();
+        Leg_pid_control();
+        Leg_send_message_update();
+        if(robot_ctrl.chassis_mode == CHASSIS_MODE_RELAX){
+            Leg_relax_handle();
+        }
 
+    
 }
 
-void Leg_able_control() {
+bool Leg_able_control() {
+
+
     if(robot_ctrl.chassis_mode == CHASSIS_MODE_RELAX && (osKernelSysTick() - leg_last_disable_time) > leg_able_commend_time ){
         DMMotorSendCommand(MODULE_LEG_MOTOR_4340_RF, DM_DISABLE);
         DMMotorSendCommand(MODULE_LEG_MOTOR_4340_LF, DM_DISABLE);
         DMMotorSendCommand(MODULE_LEG_MOTOR_4340_RB, DM_DISABLE);
         DMMotorSendCommand(MODULE_LEG_MOTOR_4340_LB, DM_DISABLE);
         leg_last_disable_time = osKernelSysTick();
-        return;
+        return false;
     }else if(robot_ctrl.chassis_mode != CHASSIS_MODE_RELAX && (osKernelSysTick() - leg_last_enable_time) > leg_able_commend_time){
         //使能
         DMMotorSendCommand(MODULE_LEG_MOTOR_4340_RF, DM_ENABLE);
@@ -100,7 +136,7 @@ void Leg_able_control() {
         DMMotorSendCommand(MODULE_LEG_MOTOR_4340_RB, DM_ENABLE);
         DMMotorSendCommand(MODULE_LEG_MOTOR_4340_LB, DM_ENABLE);
         leg_last_enable_time = osKernelSysTick();
-        return;
+        return true;
     }
 }
 
@@ -123,6 +159,40 @@ void Leg_target_control(void) {
 
 void Leg_send_message_update(void) {
 
+    //MIT纯力矩控制，位置刚度和速度阻尼置零
+    dm_motor_output[MODULE_LEG_MOTOR_4340_RF] = (DM_MotorOutput){
+        .position = 0.0f,
+        .velocity = 0.0f,
+        .kp       = 0.0f,
+        .kd       = 0.0f,
+        .torque   = leg.Leg_RF_give_torque
+    };
+    dm_motor_output[MODULE_LEG_MOTOR_4340_LF] = (DM_MotorOutput){
+        .position = 0.0f,
+        .velocity = 0.0f,
+        .kp       = 0.0f,
+        .kd       = 0.0f,
+        .torque   = leg.Leg_LF_give_torque
+    };
+    dm_motor_output[MODULE_LEG_MOTOR_4340_RB] = (DM_MotorOutput){
+        .position = 0.0f,
+        .velocity = 0.0f,
+        .kp       = 0.0f,
+        .kd       = 0.0f,
+        .torque   = leg.Leg_RB_give_torque
+    };
+    dm_motor_output[MODULE_LEG_MOTOR_4340_LB] = (DM_MotorOutput){
+        .position = 0.0f,
+        .velocity = 0.0f,
+        .kp       = 0.0f,
+        .kd       = 0.0f,
+        .torque   = leg.Leg_LB_give_torque
+    };
+
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
     // dm_motor_output[MODULE_LEG_MOTOR_4340_RF] = (DM_MotorOutput){
     //     .position = leg.Leg_RF_target_position ,                    // 目标位置，度
     //     .velocity = Leg_velocity,                                   // 目标速度，度/s
@@ -130,25 +200,88 @@ void Leg_send_message_update(void) {
     //     .kd       = Leg_kd,                                         // 速度阻尼，范围 0～5
     //     .torque   = Leg_torque                                      // 前馈转矩，N·m
     //      };
-    dm_motor_output[MODULE_LEG_MOTOR_4340_LF] = (DM_MotorOutput){
-        .position = leg.Leg_LF_target_position ,                    // 目标位置，度
-        .velocity = Leg_velocity,                                    // 目标速度，度/s
-        .kp       = Leg_kp,                                         // 位置刚度，范围 0～500
-        .kd       = Leg_kd,                                         // 速度阻尼，范围 0～5
-        .torque   = Leg_torque                                      // 前馈转矩，N·m
-         };
-    dm_motor_output[MODULE_LEG_MOTOR_4340_RB] = (DM_MotorOutput){
-        .position = leg.Leg_RB_target_position ,                    // 目标位置，度
-        .velocity = Leg_velocity,                                   // 目标速度，度/s
-        .kp       = Leg_kp,                                         // 位置刚度，范围 0～500
-        .kd       = Leg_kd,                                         // 速度阻尼，范围 0～5
-        .torque   = Leg_torque                                      // 前馈转矩，N·m
-         };
-    dm_motor_output[MODULE_LEG_MOTOR_4340_LB] = (DM_MotorOutput){
-        .position = leg.Leg_LB_target_position ,                    // 目标位置，度
-        .velocity = Leg_velocity,                                   // 目标速度，度/s
-        .kp       = Leg_kp,                                         // 位置刚度，范围 0～500
-        .kd       = Leg_kd,                                         // 速度阻尼，范围 0～5
-        .torque   = Leg_torque                                      // 前馈转矩，N·m
-         };
+    // dm_motor_output[MODULE_LEG_MOTOR_4340_LF] = (DM_MotorOutput){
+    //     .position = leg.Leg_LF_target_position ,                    // 目标位置，度
+    //     .velocity = Leg_velocity,                                    // 目标速度，度/s
+    //     .kp       = Leg_kp,                                         // 位置刚度，范围 0～500
+    //     .kd       = Leg_kd,                                         // 速度阻尼，范围 0～5
+    //     .torque   = Leg_torque                                      // 前馈转矩，N·m
+    //      };
+    // dm_motor_output[MODULE_LEG_MOTOR_4340_RB] = (DM_MotorOutput){
+    //     .position = leg.Leg_RB_target_position ,                    // 目标位置，度
+    //     .velocity = Leg_velocity,                                   // 目标速度，度/s
+    //     .kp       = Leg_kp,                                         // 位置刚度，范围 0～500
+    //     .kd       = Leg_kd,                                         // 速度阻尼，范围 0～5
+    //     .torque   = Leg_torque                                      // 前馈转矩，N·m
+    //      };
+    // dm_motor_output[MODULE_LEG_MOTOR_4340_LB] = (DM_MotorOutput){
+    //     .position = leg.Leg_LB_target_position ,                    // 目标位置，度
+    //     .velocity = Leg_velocity,                                   // 目标速度，度/s
+    //     .kp       = Leg_kp,                                         // 位置刚度，范围 0～500
+    //     .kd       = Leg_kd,                                         // 速度阻尼，范围 0～5
+    //     .torque   = Leg_torque                                      // 前馈转矩，N·m
+    //      };
+
+
+
+
+
+
+
+
 }
+
+void Leg_pid_control(void) {
+    //位置环，目标角度和反馈角度单位均为度
+    leg.Leg_RF_give_torque = PIDCalculate(&motor_4340_RF_position,
+                                                    *leg.Leg_RF_current_position,
+                                                    leg.Leg_RF_target_position);
+    leg.Leg_LF_give_torque = PIDCalculate (&motor_4340_LF_position,
+                                                    *leg.Leg_LF_current_position,
+                                                    leg.Leg_LF_target_position);
+    leg.Leg_RB_give_torque = PIDCalculate(&motor_4340_RB_position,
+                                                    *leg.Leg_RB_current_position,
+                                                    leg.Leg_RB_target_position);
+    leg.Leg_LB_give_torque = PIDCalculate(&motor_4340_LB_position,
+                                                    *leg.Leg_LB_current_position,
+                                                    leg.Leg_LB_target_position);
+
+    //力矩环：目标前馈 + 残差修正，kp=0 时等价于直接给指令
+    // leg.Leg_RF_give_torque = leg.Leg_RF_target_torque
+    //                        + PIDCalculate(&motor_4340_RF_torque,
+    //                                               *leg.Leg_RF_current_torque,
+    //                                               leg.Leg_RF_target_torque);
+    // leg.Leg_LF_give_torque = leg.Leg_LF_target_torque
+    //                        + PIDCalculate(&motor_4340_LF_torque,
+    //                                               *leg.Leg_LF_current_torque,
+    //                                               leg.Leg_LF_target_torque);
+    //     leg.Leg_RB_give_torque = leg.Leg_RB_target_torque
+    //                            + PIDCalculate(&motor_4340_RB_torque,
+    //                                                   *leg.Leg_RB_current_torque,
+    //                                                   leg.Leg_RB_target_torque);
+    //     leg.Leg_LB_give_torque = leg.Leg_LB_target_torque
+    //                            + PIDCalculate(&motor_4340_LB_torque,
+    //                                                   *leg.Leg_LB_current_torque,
+    //                                                   leg.Leg_LB_target_torque);
+}
+
+void Leg_relax_handle(void) {
+    PIDClear(&motor_4340_RF_position);
+    PIDClear(&motor_4340_RF_torque);
+    PIDClear(&motor_4340_LF_position);
+    PIDClear(&motor_4340_LF_torque);
+    PIDClear(&motor_4340_RB_position);
+    PIDClear(&motor_4340_RB_torque);
+    PIDClear(&motor_4340_LB_position);
+    PIDClear(&motor_4340_LB_torque);
+
+    leg.Leg_RF_target_torque = 0.0f;
+    leg.Leg_RF_give_torque = 0.0f;
+    leg.Leg_LF_target_torque = 0.0f;
+    leg.Leg_LF_give_torque = 0.0f;
+    leg.Leg_RB_target_torque = 0.0f;
+    leg.Leg_RB_give_torque = 0.0f;
+    leg.Leg_LB_target_torque = 0.0f;
+    leg.Leg_LB_give_torque = 0.0f;
+}
+
