@@ -173,10 +173,10 @@ static void chassis_wheel_calculate(void){
         (Wheel_axlespacing + Wheel_spacing) * 0.5f * k;
 
     // 注意：下面先按约定的轮子正方向计算，实际电机方向见下文
-    motor_rpm[0] = (k * (-vx - vy) - vw * rotate_arm) * wheel_rpm_ratio; // RF
-    motor_rpm[1] = (k * ( vx - vy) - vw * rotate_arm) * wheel_rpm_ratio; // LF
-    motor_rpm[2] = (k * (-vx + vy) - vw * rotate_arm) * wheel_rpm_ratio; // RB
-    motor_rpm[3] = (k * ( vx + vy) - vw * rotate_arm) * wheel_rpm_ratio; // LB  
+    motor_rpm[0] = (k * (-vx + vy) + vw * rotate_arm) * wheel_rpm_ratio; // RF
+    motor_rpm[1] = (k * ( vx + vy) + vw * rotate_arm) * wheel_rpm_ratio; // LF
+    motor_rpm[2] = (k * (-vx - vy) + vw * rotate_arm) * wheel_rpm_ratio; // RB
+    motor_rpm[3] = (k * ( vx - vy) + vw * rotate_arm) * wheel_rpm_ratio; // LB  
 
    /*@param 等比缩放轮速，防止转速太快超限制*/
     for (uint8_t i = 0; i < 4; i++) {
