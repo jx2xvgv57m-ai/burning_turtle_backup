@@ -68,3 +68,6 @@ tests
 burning_turtle-clion.code-workspace
 vscode-theme-export
 /TODO.md
+
+leg_identification
+.cache
