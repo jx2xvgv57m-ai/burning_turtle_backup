@@ -9,12 +9,12 @@ DM_MotorOutput dm_motor_output[DM_MOTOR_MAX_COUNT];
 
 /* 将电机原始 rad、rad/s 量程换算为度、度/秒，保持原协议映射。 */
 const DM_MotorLimit limit_4340 = {
-    .pos_min  = -12.5f * RAD_TO_ANGLE,
-    .pos_max  =  12.5f * RAD_TO_ANGLE,
-    .vel_min  = -10.0f * RAD_TO_ANGLE,
-    .vel_max  =  10.0f * RAD_TO_ANGLE,
+    .pos_min = -3.14159f * RAD_TO_ANGLE,
+    .pos_max = 3.14159f * RAD_TO_ANGLE,
+    .vel_min =  -10.0f * RAD_TO_ANGLE,
+    .vel_max =  10.0f * RAD_TO_ANGLE,
     .torq_min = -28.0f,
-    .torq_max =  28.0f
+    .torq_max = 28.0f
 };
 const DM_MotorLimit limit_4310 = {
     .pos_min = -12.5f * RAD_TO_ANGLE,
